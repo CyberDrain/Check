@@ -430,7 +430,7 @@
         "action_must_not_contain": "login.microsoftonline.com",
         "has_password_field": true
       },
-      "action": "block",
+      "action": "warn",
       "severity": "critical"
     },
     {
@@ -442,7 +442,7 @@
         "required_origin": "https:\\/\\/aadcdn.msftauthimages.net/",
         "block_if_different_origin": true
       },
-      "action": "block",
+      "action": "warn",
       "severity": "critical"
     },
     {
@@ -463,7 +463,7 @@
         "form_action_must_not_contain": "login.microsoftonline.com",
         "has_credential_fields": true
       },
-      "action": "block",
+      "action": "warn",
       "severity": "critical"
     },
     {
@@ -489,7 +489,7 @@
         "require_credential_input": true,
         "require_non_trusted_host": true
       },
-      "action": "block",
+      "action": "warn",
       "severity": "critical"
     }
   ],
@@ -689,7 +689,7 @@
       "flags": "i",
       "severity": "high",
       "description": "Suspicious domain mimicking Microsoft services",
-      "action": "block",
+      "action": "warn",
       "category": "domain_spoofing",
       "confidence": 0.9
     },
@@ -721,7 +721,7 @@
       },
       "severity": "high",
       "description": "Form with submit listeners that modify action attribute",
-      "action": "block",
+      "action": "warn",
       "category": "dom_manipulation",
       "confidence": 0.9,
       "weight": 20
@@ -773,7 +773,7 @@
       "flags": "i",
       "severity": "critical",
       "description": "Data URI containing Microsoft login form",
-      "action": "block",
+      "action": "warn",
       "category": "credential_harvesting",
       "confidence": 0.95
     },
@@ -783,7 +783,7 @@
       "flags": "i",
       "severity": "high",
       "description": "Custom CSS loaded from non-authorized domain",
-      "action": "block",
+      "action": "warn",
       "category": "resource_hijacking",
       "confidence": 0.85
     },
@@ -798,7 +798,7 @@
       },
       "severity": "high",
       "description": "Custom CSS loaded from unauthorized domain",
-      "action": "block",
+      "action": "warn",
       "category": "resource_hijacking",
       "confidence": 0.9
     },
@@ -889,7 +889,7 @@
       },
       "severity": "critical",
       "description": "AAD-like login interface on non-Microsoft domain",
-      "action": "block",
+      "action": "warn",
       "category": "interface_spoofing",
       "confidence": 0.98
     },
@@ -954,7 +954,7 @@
       },
       "severity": "critical",
       "description": "Microsoft-branded password form with non-Microsoft action",
-      "action": "block",
+      "action": "warn",
       "category": "credential_harvesting",
       "confidence": 0.95
     },
@@ -1055,7 +1055,7 @@
       },
       "severity": "high",
       "description": "Page attempts to block or detect developer tools usage",
-      "action": "block",
+      "action": "warn",
       "category": "anti_analysis",
       "confidence": 0.9
     },
@@ -1148,7 +1148,7 @@
       "flags": "i",
       "severity": "critical",
       "description": "Missing required CSP domains in BeginAuth request",
-      "action": "block",
+      "action": "warn",
       "category": "header_manipulation",
       "confidence": 0.9
     },
@@ -1180,7 +1180,7 @@
       "flags": "i",
       "severity": "critical",
       "description": "Page contains advanced malicious obfuscation techniques",
-      "action": "block",
+      "action": "warn",
       "category": "malicious_obfuscation",
       "confidence": 0.95
     },
@@ -1188,7 +1188,7 @@
       "id": "phi_001_enhanced",
       "severity": "critical",
       "description": "Enhanced detection of domains mimicking Microsoft services with security/login keywords (excludes legitimate SSO)",
-      "action": "block",
+      "action": "warn",
       "category": "domain_spoofing",
       "confidence": 0.95,
       "code_driven": true,
@@ -1346,7 +1346,7 @@
       },
       "severity": "high",
       "description": "Impersonation of Microsoft security team (excludes legitimate SSO and third-party auth)",
-      "action": "block",
+      "action": "warn",
       "category": "brand_impersonation",
       "confidence": 0.85
     },
@@ -1481,7 +1481,7 @@
       },
       "severity": "high",
       "description": "Common Microsoft 365 phishing keywords and variations",
-      "action": "block",
+      "action": "warn",
       "category": "social_engineering",
       "confidence": 0.85
     },
@@ -1605,7 +1605,7 @@
       },
       "severity": "high",
       "description": "Microsoft branding combined with authentication terms on non-Microsoft domain",
-      "action": "block",
+      "action": "warn",
       "category": "brand_abuse",
       "confidence": 0.95
     },
@@ -1827,7 +1827,7 @@
       "behavior": "form_submit_to_external_domain",
       "description": "Login form submitting to non-Microsoft domain",
       "severity": "critical",
-      "action": "block"
+      "action": "warn"
     },
     {
       "id": "sus_004",
@@ -1869,14 +1869,14 @@
       "behavior": "customcss_wrong_source",
       "description": "Custom CSS loaded from unauthorized domain (not aadcdn.msftauthimages.net)",
       "severity": "high",
-      "action": "block"
+      "action": "warn"
     },
     {
       "id": "sus_010",
       "behavior": "invalid_csp_header",
       "description": "BeginAuth request missing proper content-security-policy-report-only header",
       "severity": "critical",
-      "action": "block"
+      "action": "warn"
     },
     {
       "id": "sus_011",
@@ -1942,7 +1942,7 @@
         "flags": "gi",
         "severity": "critical",
         "description": "Base64 obfuscated document.write detected - common iframe injection technique",
-        "action": "block",
+        "action": "warn",
         "category": "iframe_evasion",
         "confidence": 0.95
       },
@@ -1963,7 +1963,7 @@
         "flags": "gi",
         "severity": "critical",
         "description": "Cross-origin full-viewport iframe detected",
-        "action": "block",
+        "action": "warn",
         "category": "iframe_evasion",
         "confidence": 0.9
       },
@@ -1982,7 +1982,7 @@
       {
         "id": "require_microsoft_action",
         "condition": "hasPasswordField AND NOT isTrustedFormAction",
-        "action": "block_form",
+        "action": "warn_form",
         "description": "Password form must submit to Microsoft domain"
       }
     ],
@@ -1991,7 +1991,7 @@
         "id": "validate_css_origin",
         "pattern": "customcss",
         "required_origins": ["aadcdn.msftauthimages.net"],
-        "action": "block",
+        "action": "warn",
         "description": "Custom CSS must come from Microsoft CDN"
       }
     ]
@@ -2010,7 +2010,7 @@
   },
   "domain_squatting": {
     "description": "Domain squatting detection configuration to protect against typosquatting, homoglyphs, and combosquatting attacks",
-    "action": "block",
+    "action": "warn",
     "deviation_threshold": 2,
     "algorithms": {
       "levenshtein": true,
