@@ -104,6 +104,8 @@ export class ConfigManager {
           showNotifications: true,
           enableValidPageBadge: true,
           enablePageBlocking: true,
+          blockDeviceCodeFlow: true,
+          blockClickFix: true,
           enableCippReporting: false,
           cippServerUrl: "",
           cippTenantId: "",
@@ -296,6 +298,8 @@ export class ConfigManager {
       notificationDuration: 5000,
       enableValidPageBadge: true,
       enablePageBlocking: true,
+      blockDeviceCodeFlow: true,
+      blockClickFix: true,
 
       // Debug settings
       enableDebugLogging: false,

@@ -20,6 +20,23 @@
   },
   "content_scripts": [
     {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["scripts/clipboard-guard.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
+      "js": ["scripts/browser-polyfill-inline.js", "scripts/attack-guard.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
       "matches": ["http://*/*", "https://*/*", "file:///*/*"],
       "js": ["scripts/browser-polyfill-inline.js", "scripts/content.js"],
       "css": ["styles/content.css"],

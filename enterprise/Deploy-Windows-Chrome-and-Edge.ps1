@@ -16,6 +16,8 @@ $showNotifications = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; Thi
 $enableValidPageBadge = 0 # 0 = Unchecked, 1 = Checked (Enabled); default is 0; This will set the "Show Valid Page Badge" option in the extension settings.
 $validPageBadgeTimeout = 5 # Seconds before the valid page badge hides; default is 5; 0 keeps it visible until dismissed. Range: 0-300.
 $enablePageBlocking = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; This will set the "Enable Page Blocking" option in the extension settings.
+$blockDeviceCodeFlow = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; This will set the "Block Device Code Sign-in" option in the extension settings.
+$blockClickFix = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; This will set the "Block ClickFix Attacks" option in the extension settings.
 $forceToolbarPin = 1 # 0 = Not pinned, 1 = Force pinned to toolbar; default is 1
 $enableCippReporting = 0 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; This will set the "Enable CIPP Reporting" option in the extension settings.
 $cippServerUrl = "" # This will set the "CIPP Server URL" option in the extension settings; default is blank; if you set $enableCippReporting to 1, you must set this to a valid URL including the protocol (e.g., https://cipp.cyberdrain.com). Can be vanity URL or the default azurestaticapps.net domain.
@@ -65,6 +67,8 @@ function Configure-ExtensionSettings {
     New-ItemProperty -Path $ManagedStorageKey -Name "enableValidPageBadge" -PropertyType DWord -Value $enableValidPageBadge -Force | Out-Null
     New-ItemProperty -Path $ManagedStorageKey -Name "validPageBadgeTimeout" -PropertyType DWord -Value $validPageBadgeTimeout -Force | Out-Null
     New-ItemProperty -Path $ManagedStorageKey -Name "enablePageBlocking" -PropertyType DWord -Value $enablePageBlocking -Force | Out-Null
+    New-ItemProperty -Path $ManagedStorageKey -Name "blockDeviceCodeFlow" -PropertyType DWord -Value $blockDeviceCodeFlow -Force | Out-Null
+    New-ItemProperty -Path $ManagedStorageKey -Name "blockClickFix" -PropertyType DWord -Value $blockClickFix -Force | Out-Null
     New-ItemProperty -Path $ManagedStorageKey -Name "enableCippReporting" -PropertyType DWord -Value $enableCippReporting -Force | Out-Null
     New-ItemProperty -Path $ManagedStorageKey -Name "cippServerUrl" -PropertyType String -Value $cippServerUrl -Force | Out-Null
     New-ItemProperty -Path $ManagedStorageKey -Name "cippTenantId" -PropertyType String -Value $cippTenantId -Force | Out-Null

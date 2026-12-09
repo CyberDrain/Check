@@ -31,6 +31,16 @@
                     <key>Value</key>
                     <true />
                 </dict>
+                <key>blockDeviceCodeFlow</key>
+                <dict>
+                    <key>Value</key>
+                    <true />
+                </dict>
+                <key>blockClickFix</key>
+                <dict>
+                    <key>Value</key>
+                    <true />
+                </dict>
                 <key>enableCippReporting</key>
                 <dict>
                     <key>Value</key>

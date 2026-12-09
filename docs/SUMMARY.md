@@ -6,6 +6,7 @@
 ## Features
 
 - [Domain Squatting Detection](features/domain-squatting-detection.md)
+- [Device Code and ClickFix Protection](features/device-code-and-clickfix-protection.md)
 
 ## Deployment
 

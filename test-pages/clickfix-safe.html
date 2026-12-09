@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Install the module (ClickFix false-positive test)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; }
+    pre { background: #eee; padding: 8px; }
+    button { padding: 6px 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <p>Check test page: a documentation page with copy buttons. Copying must not be blocked.</p>
+  <h1>Install the Microsoft Graph PowerShell module</h1>
+  <p>Open PowerShell as an administrator, paste the command with Ctrl + V and press Enter.</p>
+  <pre id="cmd1">powershell -NoProfile -Command "Install-Module Microsoft.Graph -Scope CurrentUser"</pre>
+  <button data-target="cmd1">Copy</button>
+
+  <p>On macOS or Linux, install Homebrew from a terminal:</p>
+  <pre id="cmd2">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</pre>
+  <button data-target="cmd2">Copy</button>
+
+  <h2>Last clipboard read-back</h2>
+  <pre id="out">(click a button)</pre>
+  <script>
+    for (const button of document.querySelectorAll("button[data-target]")) {
+      button.onclick = async () => {
+        await navigator.clipboard.writeText(document.getElementById(button.dataset.target).textContent);
+        document.getElementById("out").textContent = await navigator.clipboard.readText();
+      };
+    }
+  </script>
+</body>
+</html>

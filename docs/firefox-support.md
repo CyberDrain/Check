@@ -112,6 +112,8 @@ Firefox uses the `3rdparty` section in `policies.json` to configure extension se
           "showNotifications": true,
           "enableValidPageBadge": true,
           "enablePageBlocking": true,
+          "blockDeviceCodeFlow": true,
+          "blockClickFix": true,
           "enableCippReporting": false,
           "cippServerUrl": "",
           "cippTenantId": "",

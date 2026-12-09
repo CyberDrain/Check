@@ -13,6 +13,8 @@ Windows Registry Editor Version 5.00
 "showNotifications"=dword:00000001
 "enableValidPageBadge"=dword:00000000
 "enablePageBlocking"=dword:00000001
+"blockDeviceCodeFlow"=dword:00000001
+"blockClickFix"=dword:00000001
 "enableCippReporting"=dword:00000001
 "cippServerUrl"=""
 "cippTenantId"=""
@@ -60,6 +62,8 @@ Windows Registry Editor Version 5.00
 "showNotifications"=dword:00000001
 "enableValidPageBadge"=dword:00000000
 "enablePageBlocking"=dword:00000001
+"blockDeviceCodeFlow"=dword:00000001
+"blockClickFix"=dword:00000001
 "enableCippReporting"=dword:00000001
 "cippServerUrl"=""
 "cippTenantId"=""

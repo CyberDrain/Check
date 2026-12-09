@@ -3364,7 +3364,7 @@ if (window.checkExtensionLoaded) {
         if (!pattern || !pattern.trim()) continue;
 
         try {
-          // Convert URL pattern to regex if needed (same logic as options.js)
+          // urlPatternToRegex is defined in attack-guard.js (same isolated world)
           const regexPattern = urlPatternToRegex(pattern.trim());
           const regex = new RegExp(regexPattern, "i");
 
@@ -3384,55 +3384,6 @@ if (window.checkExtensionLoaded) {
       logger.warn("Error checking user URL allowlist:", error);
       return false;
     }
-  }
-
-  /**
-   * Convert URL pattern with wildcards to regex (same logic as options.js)
-   */
-  function urlPatternToRegex(pattern) {
-    // If it's already a regex pattern (starts with ^ or contains regex chars), return as-is
-    if (
-      pattern.startsWith("^") ||
-      pattern.includes("\\") ||
-      pattern.includes("[") ||
-      pattern.includes("(")
-    ) {
-      return pattern;
-    }
-
-    // Escape special regex characters except *
-    let escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-
-    // Convert * to .* for wildcard matching
-    escaped = escaped.replace(/\*/g, ".*");
-
-    // Ensure it matches from the beginning
-    if (!escaped.startsWith("^")) {
-      escaped = "^" + escaped;
-    }
-
-    // Add the end anchor if the pattern does not already end with a wildcard.
-    //
-    // Only a host or root URL pattern (no path segment beyond an optional
-    // single trailing slash) is given the tolerant trailing matcher, so that
-    // allowlisting a host or root URL also matches deep links such as
-    // https://host/path. A pattern that includes an explicit path stays an
-    // exact match, so allowlist entries are not silently broadened into prefix
-    // matches (for example "https://host/safe" must not also allow
-    // "https://host/safe/anything"). Suffix tricks such as
-    // "https://host.evil.com/" still do not match a "https://host/" entry,
-    // because the tolerated remainder must begin with /, ?, or #.
-    if (!pattern.endsWith("*") && !escaped.endsWith(".*")) {
-      const afterScheme = pattern.replace(/^https?:\/\//i, "");
-      const firstSlash = afterScheme.indexOf("/");
-      const isHostOrRoot =
-        firstSlash === -1 || firstSlash === afterScheme.length - 1;
-      escaped = isHostOrRoot
-        ? escaped.replace(/\/$/, "") + "(?:[/?#].*)?$"
-        : escaped + "$";
-    }
-
-    return escaped;
   }
 
   /**

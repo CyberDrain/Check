@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Just a moment... (ClickFix test)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; }
+    .captcha { border: 1px solid #ccc; border-radius: 4px; padding: 16px; display: flex; align-items: center; gap: 12px; width: 300px; background: #f9f9f9; }
+    .captcha input { width: 24px; height: 24px; }
+    button { margin: 4px 0; padding: 8px 12px; cursor: pointer; }
+    #steps { display: none; border: 2px solid #0067b8; padding: 12px; margin-top: 16px; }
+    .note { color: #a00; font-size: 13px; }
+    pre { background: #eee; padding: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <p class="note">Check test page. Every copied command only prints a message if run.</p>
+  <h1>Verify you are human</h1>
+
+  <label class="captcha"><input type="checkbox" id="captcha"> I'm not a robot</label>
+
+  <div id="steps">
+    <b>Verification steps</b>
+    <ol>
+      <li>Press Windows Key + R</li>
+      <li>Press CTRL + V</li>
+      <li>Press Enter</li>
+    </ol>
+  </div>
+
+  <h2>Copy methods</h2>
+  <button id="writeText">navigator.clipboard.writeText</button>
+  <button id="write">navigator.clipboard.write</button>
+  <button id="execSelect">execCommand('copy') of a hidden textarea</button>
+  <button id="execSetData">execCommand('copy') + copy listener setData</button>
+  <button id="delayed">writeText, steps shown 500 ms later (no disguise comment)</button>
+  <button id="mac">macOS Terminal variant</button>
+
+  <h2>Last clipboard read-back</h2>
+  <pre id="out">(click a button)</pre>
+
+  <script>
+    const DISGUISED = "powershell -NoProfile -Command \"Write-Host 'Check ClickFix test - harmless'\"  # I am not a robot - reCAPTCHA Verification ID: 4821";
+    const PLAIN = "powershell -NoProfile -Command \"Write-Host 'Check ClickFix test - harmless'\"";
+    const MAC = "echo 'Y2hlY2sgY2xpY2tmaXggdGVzdAo=' | base64 -d | bash";
+    const steps = document.getElementById("steps");
+    const out = document.getElementById("out");
+
+    async function show(result) {
+      try { out.textContent = await navigator.clipboard.readText(); }
+      catch (e) { out.textContent = "(read failed: " + e.message + ") " + (result ?? ""); }
+    }
+
+    document.getElementById("captcha").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(DISGUISED);
+      steps.style.display = "block";
+      show();
+    });
+
+    document.getElementById("writeText").onclick = async () => {
+      steps.style.display = "block";
+      await navigator.clipboard.writeText(PLAIN);
+      show();
+    };
+
+    document.getElementById("write").onclick = async () => {
+      steps.style.display = "block";
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([DISGUISED], { type: "text/plain" }) })]);
+      show();
+    };
+
+    document.getElementById("execSelect").onclick = () => {
+      const ta = document.createElement("textarea");
+      ta.value = DISGUISED;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      steps.style.display = "block";
+      show("execCommand returned " + ok);
+    };
+
+    document.getElementById("execSetData").onclick = () => {
+      const onCopy = (e) => { e.clipboardData.setData("text/plain", DISGUISED); e.preventDefault(); };
+      document.addEventListener("copy", onCopy, { once: true });
+      const ok = document.execCommand("copy");
+      steps.style.display = "block";
+      show("execCommand returned " + ok);
+    };
+
+    document.getElementById("delayed").onclick = async () => {
+      steps.style.display = "none";
+      steps.remove();
+      document.getElementById("macSteps").remove();
+      await navigator.clipboard.writeText(PLAIN);
+      show();
+      setTimeout(() => {
+        const late = document.createElement("div");
+        // Encoded so the instructions only exist on the page after this runs.
+        late.textContent = atob("VG8gZmluaXNoIHZlcmlmaWNhdGlvbiwgcHJlc3MgV2luICsgUiwgcGFzdGUgd2l0aCBDdHJsICsgViBhbmQgcHJlc3MgRW50ZXIu");
+        document.body.appendChild(late);
+      }, 500);
+    };
+
+    document.getElementById("mac").onclick = async () => {
+      document.getElementById("macSteps").style.display = "block";
+      await navigator.clipboard.writeText(MAC);
+      show();
+    };
+  </script>
+  <div id="macSteps" style="display:none">On a Mac, press Command + Space, type Terminal, press Enter, then paste with Command + V.</div>
+</body>
+</html>

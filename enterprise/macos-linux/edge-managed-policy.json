@@ -12,6 +12,8 @@
                 "enableValidPageBadge": true,
                 "validPageBadgeTimeout": 5,
                 "enablePageBlocking": true,
+                "blockDeviceCodeFlow": true,
+                "blockClickFix": true,
                 "enableCippReporting": false,
                 "cippServerUrl": "",
                 "cippTenantId": "",
