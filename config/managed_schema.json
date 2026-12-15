@@ -27,6 +27,18 @@
       "type": "boolean",
       "default": true
     },
+    "blockDeviceCodeFlow": {
+      "title": "Block Device Code Sign-in",
+      "description": "Block the Microsoft device code sign-in page (microsoft.com/devicelogin). Attackers send users to it with a code they generated, which signs the attacker in as the user. Turn off only if your users sign in to devices or tools with device codes.",
+      "type": "boolean",
+      "default": true
+    },
+    "blockClickFix": {
+      "title": "Block ClickFix Attacks",
+      "description": "Block pages that copy a command to the clipboard and tell the user to paste it into the Run dialog, File Explorer or a terminal (ClickFix / fake CAPTCHA attacks). The copied command is replaced with a harmless warning.",
+      "type": "boolean",
+      "default": true
+    },
     "enableCippReporting": {
       "title": "CIPP Reporting Enabled",
       "description": "Enable reporting to CIPP server",

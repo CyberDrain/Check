@@ -10,6 +10,14 @@ description: This is where you control the main features of Check.
 
 This is Check's main job—blocking dangerous websites. When this setting is enabled, which we recommend, Check will stop you from visiting fake Microsoft login pages and show you a warning instead. You may need to disable it temporarily for testing. Disabling page blocking removes most of your protection, so we recommend leaving this setting enabled.
 
+### **Block Device Code Sign-in**
+
+Blocks the Microsoft device code sign-in page (microsoft.com/devicelogin). Attackers send users to this page with a code they generated, which signs the attacker in as the user. We recommend leaving this setting enabled. Turn it off only if your users sign in to devices or tools with device codes. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md).
+
+### **Block ClickFix Attacks**
+
+Blocks pages that copy a command to the clipboard and tell you to paste it into the Run dialog, File Explorer or a terminal (ClickFix or fake CAPTCHA attacks). The copied command is replaced with a harmless warning. We recommend leaving this setting enabled. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md).
+
 ### Enable CIPP Reporting
 
 CIPP is a system that IT professionals use to monitor security across multiple organizations. Enabling CIPP monitoring allows you to send detection information from Check directly to CIPP, allowing you to alert and report on what's happening with your endpoints. When enabled, configure the CIPP Server URL and Tenant ID/Domain below.

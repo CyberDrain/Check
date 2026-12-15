@@ -92,6 +92,30 @@
       </disabledValue>
     </policy>
 
+    <!-- Block Device Code Sign-in -->
+    <policy name="CheckBlockDeviceCodeFlow" class="Machine" displayName="$(string.CheckBlockDeviceCodeFlow)" explainText="$(string.CheckBlockDeviceCodeFlow_Explain)" key="SOFTWARE\Policies\Microsoft\Edge\3rdparty\extensions\knepjpocdagponkonnbggpcnhnaikajg\policy" valueName="blockDeviceCodeFlow">
+      <parentCategory ref="CheckExtensionEdge" />
+      <supportedOn ref="SUPPORTED_WIN7" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
+
+    <!-- Block ClickFix Attacks -->
+    <policy name="CheckBlockClickFix" class="Machine" displayName="$(string.CheckBlockClickFix)" explainText="$(string.CheckBlockClickFix_Explain)" key="SOFTWARE\Policies\Microsoft\Edge\3rdparty\extensions\knepjpocdagponkonnbggpcnhnaikajg\policy" valueName="blockClickFix">
+      <parentCategory ref="CheckExtensionEdge" />
+      <supportedOn ref="SUPPORTED_WIN7" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
+
     <!-- Enable CIPP Reporting -->
     <policy name="CheckCippReporting" class="Machine" displayName="$(string.CheckCippReporting)" explainText="$(string.CheckCippReporting_Explain)" key="SOFTWARE\Policies\Microsoft\Edge\3rdparty\extensions\knepjpocdagponkonnbggpcnhnaikajg\policy" valueName="enableCippReporting">
       <parentCategory ref="CheckExtensionEdge" />
@@ -344,6 +368,30 @@
 
     <!-- Page Blocking - Chrome -->
     <policy name="CheckPageBlockingChrome" class="Machine" displayName="$(string.CheckPageBlockingChrome)" explainText="$(string.CheckPageBlockingChrome_Explain)" key="SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\benimdeioplgkhanklclahllklceahbe\policy" valueName="enablePageBlocking">
+      <parentCategory ref="CheckExtensionChrome" />
+      <supportedOn ref="SUPPORTED_WIN7" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
+
+    <!-- Block Device Code Sign-in - Chrome -->
+    <policy name="CheckBlockDeviceCodeFlowChrome" class="Machine" displayName="$(string.CheckBlockDeviceCodeFlowChrome)" explainText="$(string.CheckBlockDeviceCodeFlowChrome_Explain)" key="SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\benimdeioplgkhanklclahllklceahbe\policy" valueName="blockDeviceCodeFlow">
+      <parentCategory ref="CheckExtensionChrome" />
+      <supportedOn ref="SUPPORTED_WIN7" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
+
+    <!-- Block ClickFix Attacks - Chrome -->
+    <policy name="CheckBlockClickFixChrome" class="Machine" displayName="$(string.CheckBlockClickFixChrome)" explainText="$(string.CheckBlockClickFixChrome_Explain)" key="SOFTWARE\Policies\Google\Chrome\3rdparty\extensions\benimdeioplgkhanklclahllklceahbe\policy" valueName="blockClickFix">
       <parentCategory ref="CheckExtensionChrome" />
       <supportedOn ref="SUPPORTED_WIN7" />
       <enabledValue>

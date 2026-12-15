@@ -96,6 +96,8 @@ Create or modify `policies.json` based on the template in `enterprise/firefox/po
           "showNotifications": true,
           "enableValidPageBadge": true,
           "enablePageBlocking": true,
+          "blockDeviceCodeFlow": true,
+          "blockClickFix": true,
           "enableCippReporting": false,
           "cippServerUrl": "",
           "cippTenantId": "",
@@ -315,6 +317,8 @@ All Check configuration options are available through the `3rdparty.Extensions` 
   "showNotifications": true,           // Display detection notifications
   "enableValidPageBadge": true,        // Show badge on legitimate sites
   "enablePageBlocking": true,          // Block confirmed phishing sites
+  "blockDeviceCodeFlow": true,         // Block the device code sign-in page
+  "blockClickFix": true,               // Block ClickFix / fake CAPTCHA pages
   "enableDebugLogging": false          // Enable debug logging
 }
 ```

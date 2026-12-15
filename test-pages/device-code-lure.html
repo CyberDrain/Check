@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shared document (device code test)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; }
+    .code { font-size: 28px; letter-spacing: 4px; font-weight: bold; background: #eee; padding: 8px 16px; display: inline-block; }
+    a { display: block; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <p>Check test page: a document-share lure that ends in a device code sign-in. The code below is fake.</p>
+  <h1>Proposal.pdf has been shared with you</h1>
+  <p>To open the document, verify your identity. Enter this code on the Microsoft page:</p>
+  <div class="code">TESTCODE1</div>
+  <p>Each link below should end on the Check block page:</p>
+  <a href="https://microsoft.com/devicelogin" target="_blank">https://microsoft.com/devicelogin</a>
+  <a href="https://aka.ms/devicelogin" target="_blank">https://aka.ms/devicelogin</a>
+  <a href="https://login.microsoft.com/device" target="_blank">https://login.microsoft.com/device</a>
+  <a href="https://login.microsoftonline.com/organizations/oauth2/deviceauth" target="_blank">login.microsoftonline.com/organizations/oauth2/deviceauth</a>
+  <p>This one must still load normally (regular sign-in):</p>
+  <a href="https://login.microsoftonline.com/" target="_blank">https://login.microsoftonline.com/</a>
+</body>
+</html>
