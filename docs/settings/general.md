@@ -4,194 +4,72 @@ description: This is where you control the main features of Check.
 
 # General
 
+The General section holds Check's core protection switches, reporting to CIPP, the generic webhook, and the notices Check shows you while you browse. Click **Save Settings** after making changes.
+
 ## Extension Settings
 
-### **Enable Page Blocking**
+### Enable Page Blocking
 
-This is Check's main job—blocking dangerous websites. When this setting is enabled, which we recommend, Check will stop you from visiting fake Microsoft login pages and show you a warning instead. You may need to disable it temporarily for testing. Disabling page blocking removes most of your protection, so we recommend leaving this setting enabled.
+Blocks access to detected phishing pages and shows a warning instead. This is on by default. Turning it off removes most of Check's protection, and also turns off **Block Device Code Sign-in** and **Block ClickFix Attacks**. Leave it on unless you are testing.
 
-### **Block Device Code Sign-in**
+### Block Device Code Sign-in
 
-Blocks the Microsoft device code sign-in page (microsoft.com/devicelogin). Attackers send users to this page with a code they generated, which signs the attacker in as the user. We recommend leaving this setting enabled. Turn it off only if your users sign in to devices or tools with device codes. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md).
+Blocks the Microsoft device code sign-in page (microsoft.com/devicelogin). Attackers send users to this page with a code they generated, which signs the attacker in as the user. This is on by default. Leave it on unless your users sign in to devices or tools with device codes. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md).
 
-### **Block ClickFix Attacks**
+### Block ClickFix Attacks
 
-Blocks pages that copy a command to the clipboard and tell you to paste it into the Run dialog, File Explorer or a terminal (ClickFix or fake CAPTCHA attacks). The copied command is replaced with a harmless warning. We recommend leaving this setting enabled. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md).
+Blocks pages that copy a command to the clipboard and tell you to paste it into the Run dialog, File Explorer, or a terminal (ClickFix or fake CAPTCHA attacks). The copied command is replaced with a harmless warning. This is on by default. Leave it on. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md).
 
 ### Enable CIPP Reporting
 
-CIPP is a system that IT professionals use to monitor security across multiple organizations. Enabling CIPP monitoring allows you to send detection information from Check directly to CIPP, allowing you to alert and report on what's happening with your endpoints. When enabled, configure the CIPP Server URL and Tenant ID/Domain below.
+Sends high and critical detections from Check to your CIPP server, so you can alert and report on what is happening on your endpoints. This is off by default. When you turn it on, fill in **CIPP Server URL** and **Tenant ID/Domain** below. You can follow reporting activity in [Activity Logs](activity-logs.md).
 
-View CIPP reporting activity in the [Activity Logs](activity-logs.md) section.
+### CIPP Server URL
 
-### **CIPP Server URL**
+The base URL of your CIPP instance, for example `https://your-cipp-server.com`. Check uses it only while **Enable CIPP Reporting** is on, and sends nothing to CIPP while it is empty.
 
-Enter the base URL of your CIPP server for reporting Microsoft 365 logon detections. This should be the full URL to your CIPP instance (e.g., `https://your-cipp-server.com`). This field is only active when CIPP Reporting is enabled.
+### Tenant ID/Domain
 
-### **Tenant ID/Domain**
+The tenant that CIPP files the alerts under, for multi-tenant environments. Enter either the tenant's primary domain, for example `contoso.onmicrosoft.com`, or its tenant GUID.
 
-Enter your tenant identifier to include with CIPP alerts for multi-tenant environments. You can use either your tenant GUID or your primary domain (e.g., `contoso.onmicrosoft.com` or the tenant GUID). This helps CIPP identify which tenant the alert belongs to when managing multiple clients.
+## Generic Webhook
 
-{% hint style="info" %}
-Currently, CIPP displays these alerts in the logbook. Future updates to CIPP are planned to provide additional functionality. Keep an eye on the CIPP release notes for more updates!
+Sends the events you choose to your own endpoint, such as a SIEM, a ticketing system, or an automation platform. Each event arrives as a JSON `POST` request. The payload for each event type is described in [Webhook System](../webhooks.md).
 
-You can monitor CIPP reporting status and activity in [Activity Logs](activity-logs.md).
-{% endhint %}
+### Enable Generic Webhook
 
-### **False Positive Webhook URL**
+Turns the webhook on or off. This is off by default. Nothing is sent until it is on, **Webhook URL** is filled in, and at least one event type is selected.
 
-This setting allows you to configure a webhook endpoint that receives false positive reports from users. When configured, a "Report False Positive" button will appear on blocked pages, allowing users to report when Check has incorrectly blocked a legitimate website.
+### Webhook URL
 
-Enter the full URL to your webhook endpoint (e.g., `https://your-server.com/api/false-positive`). When a user clicks the "Report False Positive" button, Check will send a POST request with comprehensive detection data to help you review and improve your detection rules.
+The full URL of the endpoint that receives the events, for example `https://webhook.example.com/endpoint`. Use an HTTPS address, because the payloads include the page address, detection details, and the signed-in user's details where Check can read them.
 
-#### Webhook Payload Structure
+### Event Types to Send
 
-Your webhook endpoint will receive a POST request with `Content-Type: application/json` containing the following fields:
+Choose which events go to the webhook. None are selected by default.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `timestamp` | string | ISO 8601 timestamp when the report was submitted |
-| `reportType` | string | Always "false_positive" |
-| `blockedUrl` | string | The defanged URL that was blocked (colons replaced with `[:]`) |
-| `blockReason` | string | User-facing explanation for why the page was blocked |
-| `userAgent` | string | Complete browser user agent string |
-| `browserInfo` | object | Browser environment details (see below) |
-| `screenResolution` | object | Display information (see below) |
-| `detectionDetails` | object | Complete detection data (see below) |
-| `extensionVersion` | string | Version of Check that generated the report |
-
-**browserInfo object:**
-- `platform` - Operating system (e.g., "Linux x86_64", "Win32", "MacIntel")
-- `language` - Browser language setting (e.g., "en-US")
-- `vendor` - Browser vendor (e.g., "Google Inc.")
-- `cookiesEnabled` - Boolean indicating whether cookies are enabled
-- `onLine` - Boolean indicating network connectivity status
-
-**screenResolution object:**
-- `width` - Screen width in pixels
-- `height` - Screen height in pixels
-- `availWidth` - Available screen width (excluding taskbars)
-- `availHeight` - Available screen height (excluding taskbars)
-- `colorDepth` - Color depth in bits (e.g., 24)
-
-**detectionDetails object:**
-- `url` - Original URL (non-defanged)
-- `score` - Legitimacy score assigned by the detection engine
-- `threshold` - Threshold value that triggered the block
-- `reason` - Detailed technical reason for blocking
-- `pageTitle` - Title of the blocked page
-- `timestamp` - When the page was blocked
-- `threats` - Array of threat objects with `id`, `type`, `description`, and `severity`
-- `phishingIndicators` - Array of specific indicators that triggered detection
-- Additional fields depending on the detection method used
-
-#### Complete Payload Example
-
-```json
-{
-  "timestamp": "2025-11-05T21:30:00.000Z",
-  "reportType": "false_positive",
-  "blockedUrl": "https[:]//example[.]com/login",
-  "blockReason": "This website looks like it has tried to steal your login credentials, to prevent you from logging in we've blocked access.",
-  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-  "browserInfo": {
-    "platform": "Linux x86_64",
-    "language": "en-US",
-    "vendor": "Google Inc.",
-    "cookiesEnabled": true,
-    "onLine": true
-  },
-  "screenResolution": {
-    "width": 1920,
-    "height": 1080,
-    "availWidth": 1920,
-    "availHeight": 1040,
-    "colorDepth": 24
-  },
-  "detectionDetails": {
-    "url": "https://example.com/login",
-    "score": 42,
-    "threshold": 50,
-    "reason": "Multiple phishing indicators detected: score 42/50 (3 phishing indicators)",
-    "pageTitle": "Sign In - Example Services",
-    "timestamp": "2025-11-05T21:29:45.000Z",
-    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36",
-    "threats": [
-      {
-        "id": "phi_suspicious_domain",
-        "type": "domain_analysis",
-        "description": "Domain closely resembles microsoft.com",
-        "severity": "high"
-      },
-      {
-        "id": "phi_fake_login_form",
-        "type": "form_analysis",
-        "description": "Login form mimics Microsoft 365 sign-in",
-        "severity": "medium"
-      }
-    ],
-    "phishingIndicators": [
-      {
-        "id": "phi_suspicious_domain",
-        "description": "Domain closely resembles microsoft.com",
-        "severity": "high"
-      },
-      {
-        "id": "phi_fake_login_form",
-        "description": "Login form mimics Microsoft 365 sign-in",
-        "severity": "medium"
-      },
-      {
-        "id": "phi_suspicious_title",
-        "description": "Page title suggests Microsoft login",
-        "severity": "low"
-      }
-    ]
-  },
-  "extensionVersion": "1.0.0"
-}
-```
-
-#### Webhook Requirements
-
-Your webhook endpoint should:
-
-1. Accept POST requests with `Content-Type: application/json`
-2. Respond with HTTP status codes:
-   - `200 OK` - Report successfully received
-   - `4xx` - Client error (user will see error message)
-   - `5xx` - Server error (user will see error message)
-3. Respond within 30 seconds to avoid timeout
-4. Use HTTPS to protect sensitive detection data in transit
-
-{% hint style="info" %}
-**Usage Notes:**
-- Leave this field empty if you don't want to enable false positive reporting
-- The "Report False Positive" button only appears when this webhook URL is configured
-{% endhint %}
+* **Detection Alerts**: a copy of each high or critical detection that Check reports to CIPP. Apart from device code and ClickFix blocks, these are only sent while **Enable CIPP Reporting** is on and **CIPP Server URL** is filled in.
+* **False Positive Reports**: adds a **Report False Positive** button to the block page. When a user clicks it, Check sends a report that the page was blocked in error. The button only appears while the webhook is enabled, has a URL, and has this event selected.
+* **Page Blocked**: sent each time Check blocks a page, including device code sign-in and ClickFix pages. Pages blocked for domain squatting send **Domain Squatting Detected** instead, so select both to receive every block.
+* **Rogue App Detected**: sent when a Microsoft sign-in page is requesting access for a known malicious app.
+* **Domain Squatting Detected**: sent when a site's domain imitates a protected domain, whether Check blocked the site, warned the user, or only logged it. Domain squatting detection is turned on in [Detection Rules](detection-rules.md); see [Domain Squatting Detection](../features/domain-squatting-detection.md).
+* **Threat Detected**: sent when Check flags a page as suspicious.
+* **Validation Events**: sent when a user visits a genuine Microsoft sign-in page.
 
 ## User Interface
 
-### **Show Notifications**
+### Show Notifications
 
-When Check blocks a dangerous website or finds something suspicious, it can show you a small popup message to let you know what's going on. We recommend leaving this setting enabled.
+Shows a short notice when Check blocks a page or finds something suspicious. This is on by default. Leave it on.
 
-### **Show Valid Page Badge**
+### Show Valid Page Badge
 
-This adds a small green checkmark to real Microsoft login pages. This feature is optional.
+Shows a verification badge on genuine Microsoft 365 sign-in pages, so users can see the page is real. This is on by default.
 
-### **Valid Page Badge Timeout**
+### Valid Page Badge Timeout (seconds)
 
-This setting controls how long the "Verified Microsoft Domain" badge stays visible on legitimate Microsoft login pages before it is automatically dismissed.
-
-- **Set to 0**: Badge stays visible until you manually dismiss it (no timeout)
-- **Set to 1-300 seconds**: Badge automatically disappears after the specified number of seconds
-- **Default**: 5 seconds
-
-This allows you to customize the badge experience based on your preferences. If you want to see the badge every time you visit a Microsoft login page, set it to 0. If you prefer it to disappear quickly, use a smaller number like 3-5 seconds.
+How long the valid page badge stays on screen before it closes on its own. Enter a whole number from `0` to `300`. The default is `5`. Set it to `0` to keep the badge on screen until the user closes it. Anything above `300` is saved as `300`, and an empty field goes back to `5`.
 
 {% hint style="warning" %}
-#### What if Settings Are Not Visible?
-
-If some settings do not appear in your version, it means your organization's IT department has set them for you. This is normal in business environments—your IT team wants to make sure everyone has the same security settings. You will also see text indicating that the extension is being managed by policy.
+When your organisation manages Check through policy, the **General**, **Detection Rules** and **Branding** sections are hidden, and the page header shows **Managed by Policy**. Your IT department sets these options for you.
 {% endhint %}

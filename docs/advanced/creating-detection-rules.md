@@ -1,49 +1,60 @@
 # Creating Detection Rules
 
-The extension uses a rule-driven architecture where all detection logic is defined in [`rules/detection-rules.json`](https://github.com/CyberDrain/Check/blob/main/rules/detection-rules.json). This file contains:
+All of Check's detection logic is defined in a single rules file, [`rules/detection-rules.json`](https://github.com/CyberDrain/Check/blob/main/rules/detection-rules.json). The file contains:
 
-* **Trusted domain patterns** - Microsoft domains that are always trusted
-* **Exclusion system** - Domains that should never be scanned
-* **Phishing indicators** - Patterns that detect malicious content (supports both regex and code-driven logic)
-* **Detection requirements** - Elements that identify Microsoft 365 login pages
-* **Blocking rules** - Conditions that immediately block pages
-* **Rogue app detection** - Dynamic detection of known malicious OAuth applications
+* **Trusted domain patterns**: Microsoft sign-in domains that are always trusted
+* **Exclusion system**: domains that are never scanned
+* **Phishing indicators**: patterns that detect malicious content, written as regex or as code-driven logic
+* **Detection requirements**: elements that identify a Microsoft 365 sign-in page
+* **Blocking rules**: conditions that block a page immediately
+* **Rogue app detection**: detection of known malicious OAuth applications
+* **Domain squatting**: settings for detecting look-alike domains
 
-Each rule type has its own schema. You can create a custom rules file and host it anywhere publicly, such as in your own fork of Check's GitHub repository or an Azure Blob. By default, Check loads the CyberDrain rule set from our repository every 24 hours (configurable). Custom rules URLs must be CORS-accessible and return valid JSON matching the schema.
+Each section has its own schema. You can create a custom rules file and host it anywhere public, such as your own fork of the Check repository or an Azure Blob. By default, Check downloads the CyberDrain rule set from the Check repository every 24 hours; the interval is configurable. A custom rules URL must be publicly reachable and return valid JSON that matches the schema.
 
-**Important:** After updating rules via the UI or changing custom URLs, reload any open tabs for changes to take effect on those pages. The extension loads rules at startup and on the configured interval.
+{% hint style="info" %}
+After you update rules or change the rules URL, reload any open tabs. Pages that are already open keep the rules they loaded with.
+{% endhint %}
 
-You can contribute to our rules through [https://github.com/CyberDrain/Check/blob/main/rules/detection-rules.json](https://github.com/CyberDrain/Check/blob/main/rules/detection-rules.json).
+You can contribute to the CyberDrain rules through [the rules file on GitHub](https://github.com/CyberDrain/Check/blob/main/rules/detection-rules.json).
 
 ## Rule Configuration and Updates
 
-Rules are managed by the [`DetectionRulesManager`](https://github.com/CyberDrain/Check/blob/main/scripts/modules/detection-rules-manager.js) class. Its job is to:
+Check loads its rules when the extension starts and keeps a copy in browser storage, so detection keeps working offline. When a page needs the rules and the stored copy is older than the update interval (24 hours by default), Check uses the stored copy for that page and downloads a fresh one in the background. The new rules apply to pages loaded after the download finishes. Clicking **Update Rules Now** on the **Detection Rules** settings page downloads them straight away.
 
-* Load rules at extension startup
-* Check for updates based on the configured interval (default: 24 hours)
-* Cache rules locally in browser storage for offline use
-* Keep using the last successfully downloaded rules if an update fails
-* Fall back to local rules ([`rules/detection-rules.json`](https://github.com/CyberDrain/Check/blob/main/rules/detection-rules.json)) only if rules have never been downloaded
+### What a Downloaded File Must Contain
 
-**Update Process:**
+Check accepts a downloaded file only if it is a JSON object that contains at least one of the sections below, and every one of these sections it contains is the right type. A file that fails either check is rejected as a whole, so an error page or a malformed file never replaces good rules. Other top-level keys, such as `version`, `lastUpdated`, and `description`, are not checked.
 
-1. Rules are fetched from the configured remote URL
-2. A response is accepted only if it is a valid rules file (JSON object containing at least one known rules section). Error pages and other unexpected responses are rejected
-3. New rules are cached locally and immediately applied
-4. A message is sent to notify other extension components of the update
-5. Open tabs require a reload to apply the new rules
+| Must be a list | Must be an object |
+| --- | --- |
+| `trusted_login_patterns` | `exclusion_system` |
+| `microsoft_domain_patterns` | `m365_detection_requirements` |
+| `legitimate_discussion_domains` | `thresholds` |
+| `blocking_rules` | `detection_settings` |
+| `allow_rules` | `detection_logic` |
+| `aad_detection_elements` | `rogue_apps_detection` |
+| `required_elements` | `domain_squatting` |
+| `rules` | |
+| `phishing_indicators` | |
+| `legitimate_patterns` | |
+| `suspicious_behaviors` | |
 
-**When an update fails:**
+For example, a file where `phishing_indicators` is an object instead of a list is rejected, even if every other section is correct. Check doesn't fill in sections a custom file leaves out from the CyberDrain rules, so include every section you want Check to use.
 
-If the remote URL can't be reached or returns an invalid response (for example during a GitHub outage, rate limiting, or a network problem), Check keeps using the last rules it downloaded successfully, even if they are older than the update interval. It retries on the next refresh, waiting at least 5 minutes between attempts. The bundled rules are used only when no rules have been downloaded yet.
+### When an Update Fails
+
+If the rules URL can't be reached or returns a file Check rejects (for example during a GitHub outage, rate limiting, or a network problem), Check keeps using the last rules it downloaded successfully, even if they are older than the update interval. The rules bundled with the extension are used only when no rules have ever been downloaded.
+
+After a failed download, Check waits at least five minutes before trying again, or the update interval if that is shorter. The wait carries on across browser restarts, so a broken URL doesn't trigger a download on every page load. When you click **Update Rules Now** and the download fails, the error message names the reason and says which rules are still in use.
 
 ## Exclusions
 
 {% hint style="info" %}
-**For simple exclusions:** Most users should use the [Settings → Detection Rules](../settings/detection-rules.md#url-allowlist-regex-or-url-with-wildcards) UI field, which supports both wildcards and regex patterns. This section is for advanced users creating custom rule files.
+For simple exclusions, use the **URL Allowlist** field on the [Detection Rules settings page](../settings/detection-rules.md#url-allowlist-regex-or-url-with-wildcards), which accepts wildcards and regex patterns. This section is for custom rules files.
 {% endhint %}
 
-To exclude domains from all scanning (complete bypass), add them to the `exclusion_system.domain_patterns` array:
+To exclude domains from all scanning, add them to the `exclusion_system.domain_patterns` list:
 
 ```json
 {
@@ -60,32 +71,37 @@ To exclude domains from all scanning (complete bypass), add them to the `exclusi
 
 Use regex patterns that match the full URL:
 
-* `^https://` - Must start with HTTPS
-* `[^/]*` - Match any subdomain
-* `\\.` - Escaped dot for literal dot matching
-* `(/.*)?$` - Optional path at the end
+* `^https://`: must start with HTTPS
+* `[^/]*`: matches any subdomain
+* `\\.`: an escaped dot, matching a literal dot
+* `(/.*)?$`: an optional path at the end
 
 ### Trusted Domains
 
-These domains receive immediate trusted status with valid badges:
+Pages on these domains are treated as genuine Microsoft sign-in pages and show the valid page badge:
 
 ```json
 "trusted_login_patterns": [
-  "^https://login\\.microsoftonline\\.(com|us)$",
-  "^https://login\\.microsoft\\.com$"
+  "^https:\\/\\/login\\.microsoftonline\\.(com|us)$",
+  "^https:\\/\\/login\\.microsoft\\.com$",
+  "^https:\\/\\/([a-zA-Z0-9-]+\\.)?ciamlogin\\.com$"
 ]
 ```
 
+Each pattern is matched against the page's origin only (the scheme and host, with no path or trailing slash), so end the pattern at the host with `$`. Blocking rules that use `require_non_trusted_host` also skip pages on these domains.
+
 ## Phishing Indicators
 
-The Check extension supports two types of phishing indicators:
+Check supports two kinds of phishing indicator:
 
-1. **Regex-based indicators** - Traditional pattern matching using regular expressions
-2. **Code-driven indicators** - Advanced logic-based detection using structured operations
+1. **Regex-based indicators**: pattern matching with regular expressions
+2. **Code-driven indicators**: logic built from structured operations
+
+Phishing indicators run only on pages that contain Microsoft-related content, unless a `url_only` indicator matches first (see [Pattern Properties](#pattern-properties)).
 
 ### Regex-Based Indicators
 
-Traditional indicators use regular expressions to match patterns in page content:
+Regex indicators test the pattern against the page source, then the visible page text, then the page URL:
 
 ```json
 {
@@ -102,7 +118,7 @@ Traditional indicators use regular expressions to match patterns in page content
 
 ### Code-Driven Indicators
 
-Code-driven indicators allow complex detection logic without regex complexity. Set `code_driven: true` and define your logic in the `code_logic` object:
+Code-driven indicators let you combine conditions without writing a complex regex. Set `code_driven` to `true` and define the logic in the `code_logic` object:
 
 ```json
 {
@@ -131,7 +147,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 
 #### Code-Driven Logic Types
 
-**1. `substring_present`** - Check if substrings are in the page
+**1. `substring_present`**: checks whether any of the substrings are in the page
 
 ```json
 {
@@ -140,7 +156,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**2. `substring_count`** - Require minimum occurrences
+**2. `substring_count`**: requires a minimum number of the substrings to be present
 
 ```json
 {
@@ -150,7 +166,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**3. `substring_proximity`** - Words must appear near each other
+**3. `substring_proximity`**: the two words must appear near each other
 
 ```json
 {
@@ -161,7 +177,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**4. `multi_proximity`** - Check multiple word pairs
+**4. `multi_proximity`**: checks several word pairs
 
 ```json
 {
@@ -174,7 +190,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**5. `all_of`** - All conditions must match
+**5. `all_of`**: every operation must match
 
 ```json
 {
@@ -192,7 +208,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**6. `any_of`** - At least one condition must match
+**6. `any_of`**: at least one operation must match
 
 ```json
 {
@@ -214,7 +230,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**7. `has_but_not`** - Require some keywords, prohibit others
+**7. `has_but_not`**: requires some keywords and prohibits others
 
 ```json
 {
@@ -229,7 +245,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**8. `pattern_count`** - Count regex pattern matches
+**8. `pattern_count`**: counts regex pattern matches
 
 ```json
 {
@@ -240,7 +256,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**9. `obfuscation_check`** - Detect code obfuscation
+**9. `obfuscation_check`**: detects code obfuscation
 
 ```json
 {
@@ -255,7 +271,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**10. `form_action_check`** - Validate form submission targets
+**10. `form_action_check`**: validates where forms submit to
 
 ```json
 {
@@ -264,7 +280,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**11. `resource_from_domain`** - Verify resource origins
+**11. `resource_from_domain`**: verifies where resources are loaded from
 
 ```json
 {
@@ -275,7 +291,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 }
 ```
 
-**12. `substring_or_regex`** - Fast substring check with regex fallback
+**12. `substring_or_regex`**: a fast substring check with a regex fallback
 
 ```json
 {
@@ -288,7 +304,7 @@ Code-driven indicators allow complex detection logic without regex complexity. S
 
 #### Complete Code-Driven Example
 
-Here's a real-world example from the detection rules that detects Microsoft branding combined with urgency tactics:
+This rule from the CyberDrain rules file detects Microsoft branding combined with urgency tactics:
 
 ```json
 {
@@ -334,56 +350,60 @@ Here's a real-world example from the detection rules that detects Microsoft bran
 }
 ```
 
-This rule triggers when:
-1. Any urgency phrase pair is detected (urgent+action, immediate+attention, or act+now)
-2. AND Microsoft branding keywords are present
+The rule triggers when both of these are true:
 
-#### When to Use Code-Driven vs Regex
+1. Any of the urgency word pairs is found (urgent and action, immediate and attention, or act and now).
+2. Microsoft branding keywords are present.
 
-**Use Code-Driven When:**
-- You need to check multiple conditions (AND/OR logic)
-- Word proximity matters
-- You want to exclude certain contexts (allowlist patterns)
-- Performance is important (substring checks are faster than complex regex)
-- You want rules that are easier to maintain and understand
+#### When to Use Code-Driven or Regex
 
-**Use Regex When:**
-- You have a simple, single pattern to match
-- You need complex character matching
-- The pattern is already well-tested as a regex
+Use code-driven logic when:
+
+* You need to check several conditions together (AND or OR logic)
+* Word proximity matters
+* You want to exclude certain contexts
+* Performance matters, because substring checks are faster than a complex regex
+* You want rules that are easier to read and maintain
+
+Use a regex when:
+
+* You have a single, simple pattern to match
+* You need complex character matching
+* The pattern is already well tested as a regex
 
 ### Pattern Properties
 
-* **id**: Unique identifier for the rule
-* **pattern**: Regex pattern to match against page content
-* **flags**: Regex flags (`i` for case-insensitive)
-* **severity**: `critical`, `high`, `medium`, `low`
-* **action**: `block`, `warn`, `monitor`
-* **category**: Grouping category for the rule
-* **confidence**: Confidence level (0.0 to 1.0)
+* `id`: unique identifier for the rule
+* `pattern`: regex tested against the page source, page text, and URL
+* `flags`: regex flags, such as `i` for case-insensitive
+* `severity`: `critical`, `high`, `medium`, or `low`
+* `action`: `block` or `warn`
+* `category`: grouping category for the rule
+* `confidence`: confidence level from `0.0` to `1.0`
+* `url_only`: set to `true` to also test `pattern` against the page URL before Check decides whether the page has Microsoft-related content. If a `url_only` indicator matches and has `critical` severity or the `block` action, Check runs the full set of phishing indicators even on a page with no Microsoft content. Use it for phishing kits that are recognisable from their URL alone. The indicator is still tested against the page source and text during the full run, so anchor the pattern to a URL (for example, start it with `^https?://`) to stop it matching page content. `url_only` applies to regex indicators only.
 
 ### Severity Levels
 
-* **Critical** (25 points): Immediate blocking threats
-* **High** (15 points): Serious threats requiring attention
-* **Medium** (10 points): Moderate threats for warnings
-* **Low** (5 points): Minor suspicious indicators
+* **Critical** (25 points): threats that warrant immediate blocking
+* **High** (15 points): serious threats that need attention
+* **Medium** (10 points): moderate threats that produce warnings
+* **Low** (5 points): minor suspicious indicators
 
 ### Context Requirements
 
-Only trigger if specific context is present:
+`context_required` limits an indicator to pages that contain at least one of the listed words or phrases. Each entry is matched as plain text, ignoring case, against the page source and visible text. Entries are not regular expressions.
 
 ```json
 {
   "id": "context_example",
   "pattern": "malicious-pattern",
-  "context_required": ["(?:microsoft|office|365|login|password|credential)"]
+  "context_required": ["microsoft", "office", "365", "password"]
 }
 ```
 
-### Microsoft 365 Login Page Detection
+## Microsoft 365 Sign-in Page Detection
 
-Configure what elements identify a legitimate Microsoft 365 login page:
+Configure which elements identify a Microsoft 365 sign-in page:
 
 ```json
 "m365_detection_requirements": {
@@ -412,33 +432,110 @@ Configure what elements identify a legitimate Microsoft 365 login page:
 
 ### Element Types
 
-* **source_content**: Match against page HTML source
-* **css_pattern**: Match against CSS styles
-* **url_pattern**: Match against the URL
-* **text_content**: Match against visible text
+* `source_content`: matches a single `pattern` against the page HTML source
+* `css_pattern`: matches any of `patterns` against the page source and its stylesheets
+* `url_pattern`: matches any of `patterns` against the URL
+* `text_content`: matches any of `patterns` against the visible text
+* `page_title`: matches any of `patterns` against the page title
+* `meta_tag`: matches any of `patterns` against the content of the meta tag named in `attribute`, such as `description` or `og:title`
+* `code_driven`: evaluates a `code_logic` object, using the same logic types as code-driven phishing indicators
+
+All patterns are case-insensitive regular expressions.
+
+## Blocking Rules
+
+Blocking rules run on pages Check identifies as a Microsoft 365 sign-in page on a domain that isn't trusted. Rules are checked in order, and the first one that matches blocks the page. A rule with an unrecognised `type` is skipped.
+
+```json
+{
+  "id": "form_post_not_microsoft",
+  "type": "form_action_validation",
+  "description": "Block the page if the credentials are not sent to Microsoft",
+  "condition": {
+    "form_selector": "form",
+    "action_must_not_contain": "login.microsoftonline.com",
+    "has_password_field": true
+  },
+  "action": "block",
+  "severity": "critical"
+}
+```
+
+### Blocking Rule Types
+
+| Type | Blocks when | Condition fields |
+| --- | --- | --- |
+| `form_action_validation` | A form submits to an address that doesn't contain the given text | `form_selector` (defaults to `form`), `has_password_field` (only check forms with a password field), `action_must_not_contain` (the text the form's submit address must contain) |
+| `resource_validation` | A resource whose address contains `resource_pattern` is loaded from somewhere other than `required_origin` | `resource_pattern`, `required_origin` (compared as plain text against the start of the resource address, not as a regex) |
+| `css_spoofing_validation` | The page copies enough Microsoft styling and a form submits elsewhere | `css_indicators` (regex list), `minimum_css_matches` (defaults to 2), `has_credential_fields` (only check forms with an email or password field), `form_action_must_not_contain` (the text the form's submit address must contain) |
+| `aitm_origin_validation` | Enough Microsoft sign-in markers appear on a page outside the trusted domains | `microsoft_source_markers` (regex list), `minimum_marker_matches` (defaults to 3), `require_credential_input` (defaults to `true`: the page must have a password or email field), `require_non_trusted_host` (defaults to `true`: skip pages matching `trusted_login_patterns`) |
+
+Despite their names, `action_must_not_contain` and `form_action_must_not_contain` hold the text a legitimate form's submit address does contain. The rule blocks when a form's address doesn't contain it. A form with no submit address counts as submitting to the page itself.
+
+`aitm_origin_validation` catches adversary-in-the-middle proxy kits and cloned pages that copy Microsoft's sign-in markup but don't use a standard form. Each entry in `microsoft_source_markers` is a case-insensitive regex tested against the page source.
 
 ## Rogue Apps Detection
 
-Check includes dynamic detection of known rogue OAuth applications that attempt to steal Microsoft 365 credentials. This feature:
+Check detects known rogue OAuth applications that try to gain access to Microsoft 365 accounts. This feature:
 
-* Automatically fetches the latest list of rogue apps from the [Huntress Labs repository](https://github.com/huntresslabs/rogueapps)
-* Updates every 12 hours by default (configurable in the `rogue_apps_detection` section)
-* Warns users when they encounter known malicious OAuth applications
-* Caches data locally for offline protection
+* Downloads the latest list of rogue apps published by [Huntress Labs](https://github.com/huntresslabs/rogueapps)
+* Updates every 12 hours by default
+* Warns users when they meet a known malicious OAuth application
+* Keeps a local copy for offline protection
 
-The rogue apps detection is configured in the `rogue_apps_detection` section of the detection rules:
+Rogue apps detection is configured in the `rogue_apps_detection` section of the rules file. The CyberDrain rules use these values:
 
 ```json
 "rogue_apps_detection": {
+  "description": "Dynamic detection of known rogue OAuth applications",
   "enabled": true,
-  "source_url": "https://raw.githubusercontent.com/huntresslabs/rogueapps/refs/heads/main/public/rogueapps.json",
+  "source_url": "https://huntresslabs.github.io/rogueapps/rogueapps.json",
   "cache_duration": 86400000,
   "update_interval": 43200000,
   "detection_action": "warn",
   "severity": "high",
-  "auto_update": true
+  "log_matches": true,
+  "auto_update": true,
+  "fallback_on_error": true
 }
 ```
+
+`cache_duration` and `update_interval` are in milliseconds: 24 hours and 12 hours respectively.
+
+## Domain Squatting
+
+The `domain_squatting` section sets how Check detects look-alike domains of the domains you protect. Detection itself is turned on and off by the `domainSquatting.enabled` policy, not by the rules file. See [Domain Squatting Detection](../features/domain-squatting-detection.md) for how the feature works and how to set it up.
+
+The CyberDrain rules use these values:
+
+```json
+"domain_squatting": {
+  "description": "Domain squatting detection configuration to protect against typosquatting, homoglyphs, and combosquatting attacks",
+  "action": "block",
+  "deviation_threshold": 2,
+  "algorithms": {
+    "levenshtein": true,
+    "homoglyph": true,
+    "typosquat": true,
+    "combosquat": true
+  },
+  "protected_domains": [],
+  "severity": "high",
+  "log_detections": true
+}
+```
+
+| Field | What it does |
+| --- | --- |
+| `description` | A note describing the section. Check doesn't act on it. |
+| `action` | What happens when a look-alike domain is found: `block`, `warn` (shows a warning banner), or `log` (records the detection without showing anything). |
+| `deviation_threshold` | The largest number of character differences a domain can have from a protected domain and still be treated as a look-alike. Check also caps this by the length of the protected name: one difference for names of five to eight letters, two for nine to twelve, and so on. |
+| `algorithms` | Turns each detection method on or off: `levenshtein` (character differences), `homoglyph` (look-alike characters), `typosquat` (typing mistakes), and `combosquat` (extra words added to the domain). |
+| `protected_domains` | Domains to protect, in addition to those protected through policy or the URL allowlist. Empty in the CyberDrain rules. |
+| `severity` | When `action` is `block`, the lowest detection severity that blocks the page. Detections below this severity show a warning instead. |
+| `log_detections` | Included for completeness. Detections are recorded in Activity Logs whatever this value is. |
+
+Check's own domain squatting settings take precedence over `action`, `deviation_threshold`, `algorithms`, and `log_detections`. Check supplies its own values for these unless a `domainSquatting` policy is deployed, so the rules file values apply only to settings a deployed `domainSquatting` policy leaves out. `protected_domains` and `severity` are not overridden in this way.
 
 ## Browser Console Testing
 
@@ -454,7 +551,7 @@ testPhishingIndicators();
 // Check rules status
 checkRulesStatus();
 
-// Analyze current page
+// Analyse the current page
 analyzeCurrentPage();
 
 // Manual phishing check
@@ -464,4 +561,4 @@ manualPhishingCheck();
 rerunProtection();
 ```
 
-**Note:** These console functions are available when the extension is loaded and debug logging is enabled. Use the browser's Developer Tools (F12) to access the console.
+These functions are available when the extension is loaded and debug logging is enabled. Open the browser's developer tools (F12) to use the console.
