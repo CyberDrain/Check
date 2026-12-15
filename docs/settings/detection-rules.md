@@ -1,63 +1,52 @@
 # Detection Rules
 
-This section controls how Check recognizes and responds to phishing threats. Most users can leave these at their default settings, but here's how to manage them.
-
-## Understanding How Detection Works
-
-Check uses a constantly updated list of rules to identify fake Microsoft login pages. Think of them like antivirus definitions—they need to be kept current to protect against new threats.
+Check uses a regularly updated set of detection rules to recognise fake Microsoft sign-in pages. Think of them like antivirus definitions: they need to stay current to protect against new threats. Most users can leave these settings at their defaults.
 
 ## Detection Configuration
 
-### **Config URL**
+### Config URL
 
-This field allows you to specify a custom URL for fetching detection rules. Leave this field empty to use the default CyberDrain rules. If your organization provides custom detection rules, enter the full HTTPS URL here (e.g., `https://your-company.com/custom-rules.json`).
+Sets the address Check downloads its detection rules from. Leave this field empty to use the default CyberDrain rules. If your organisation provides custom detection rules, enter the full HTTPS address here, for example `https://your-company.com/custom-rules.json`. Custom rules, including allowlists, can be created using the [Creating Detection Rules](../advanced/creating-detection-rules.md "mention") guide.
 
-**For most users:**
+For most users:
 
-1. Leave the "Config URL" field empty or at its default
-2. Set "Update Interval" to 24 hours
-3. Click "Save Settings"
+1. Leave **Config URL** empty or at its default.
+2. Leave **Update Interval (hours)** at 24.
+3. Click **Save Settings**.
 
-**For organizations with custom security rules:**
+### Update Interval (hours)
 
-1. Enter your organization's custom rules URL (provided by IT)
-2. Custom rules, including allowlists, can be created using the [Creating Detection Rules](../advanced/creating-detection-rules.md "mention") guide.
+Controls how often Check downloads updated detection rules. The default is 24 hours, and the field accepts values from 1 to 168 hours. Set the interval to suit your security requirements:
 
-### **Update Interval (hours)**
-
-Controls how often Check fetches updated detection rules. The default is 24 hours. Set the update interval based on your security requirements:
-
-* High-security environments: 6-12 hours
+* High-security environments: 6 to 12 hours
 * Standard environments: 24 hours
-* Limited bandwidth: 48-72 hours
+* Limited bandwidth: 48 to 72 hours
 
-### **URL Allowlist (Regex or URL with wildcards)**
+### URL Allowlist (Regex or URL with wildcards)
 
 {% hint style="info" %}
 **Need to allowlist a phishing training service?**
 
-MSPs and IT departments commonly need to exclude phishing training platforms (like KnowBe4, Proofpoint, etc.) from detection. Check [Advanced → Creating Detection Rules](../advanced/creating-detection-rules.md#exclusions) for technical details.
+MSPs and IT departments commonly need to exclude phishing training platforms (such as KnowBe4 or Proofpoint) from detection. See [Creating Detection Rules](../advanced/creating-detection-rules.md#exclusions) for the technical details.
 {% endhint %}
 
-Add URLs or patterns that should be excluded from phishing detection. This is useful for internal company sites or trusted third-party services that might trigger false positives.
+Excludes the sites you add from phishing detection. Use it for internal company sites or trusted third-party services that might otherwise be flagged by mistake. Your patterns are added to the default CyberDrain exclusions rather than replacing them, so you keep the baseline coverage.
 
-**Dual Protection:** Your allowlist serves two purposes:
+The allowlist does two jobs:
 
-1. **Prevents false positives**—Sites you add won't be flagged as phishing
-2. **Domain squatting protection**—Domains extracted from your allowlist are automatically protected against typosquatting and look-alike attacks
+1. **Prevents false positives:** sites you add are not flagged as phishing.
+2. **Domain squatting protection:** the domains in your allowlist are protected against typosquatting, look-alike characters, and other domain squatting attacks when [Enable Domain Squatting Detection](#enable-domain-squatting-detection) is turned on.
 
-For example, adding `https://yourcompany.com/*` will both allow that site AND protect against fake domains like `yourcompany.net`, `your-company.com`, or `y0urcompany.com`.
+For example, adding `https://yourcompany.com/*` both allows that site and protects against fake domains such as `your-company.com` or `y0urcompany.com`. Check compares the name without its ending, so `yourcompany.net` is not treated as a look-alike. Learn more about [Domain Squatting Detection](../features/domain-squatting-detection.md).
 
-Learn more about [Domain Squatting Detection](../features/domain-squatting-detection.md).
-
-**How it works:** Your allowlist patterns **supplement rather than replace** the default CyberDrain exclusions, providing additional protection without losing baseline coverage.
-
-You can use:
+Enter one pattern per line. You can use:
 
 * **Simple URLs with wildcards:** `https://google.com/*` or `https://*.microsoft.com/*`
 * **Advanced regex patterns:** `^https://trusted\.example\.com/.*`
 
-**Copy-paste examples (based on existing default exclusions):**
+A pattern that is only a site address, such as `https://example.com` or `https://example.com/`, also allows every page on that exact host. A pattern with a path and no trailing `*`, such as `https://example.com/login`, allows only that exact address.
+
+Copy-paste examples, based on the default exclusions:
 
 ```
 https://*.google.com/*
@@ -68,143 +57,128 @@ https://training.your-company.com/*
 https://*.internal-domain.com/*
 ```
 
-Enter one pattern per line. These patterns are added to the exclusion rules without replacing the entire ruleset from your Config URL.
+### Enable Domain Squatting Detection
 
-### Updating Rules Manually
+Turns on detection of typosquatting, look-alike (homoglyph) characters, and combosquatting, where an attacker registers a domain that imitates one you trust. The domains it protects come from the detection rules and from your **URL Allowlist (Regex or URL with wildcards)**. This setting is off by default. Turn it on if you have added your own domains to the allowlist and want look-alikes of them caught. See [Domain Squatting Detection](../features/domain-squatting-detection.md) for how it works.
 
-Sometimes you need to update rules immediately:
+### Update Rules Now
 
-1. **When to do this:**
-   * You've heard about a new phishing campaign
-   * Check isn't detecting a threat it should
-   * Your IT department asks you to update them
-2. **How to do it:**
-   * Go to the Detection Rules section
-   * Click "Update Rules Now"
-   * Wait for the "Rules updated successfully" message
-   * If the update fails, you'll see an error message. Check keeps using your current rules, so protection continues while you fix the problem
+Downloads the latest detection rules straight away instead of waiting for the next scheduled update. Use it when:
 
-## Understanding the Configuration Overview
+* you have heard about a new phishing campaign
+* Check is not detecting a threat it should
+* your IT department asks you to update the rules
 
-The Configuration Overview section displays your current detection rules in two viewing modes:
+The button shows **Updating...** while it works. When the download succeeds, you see **Detection rules updated successfully** and the **Configuration Overview** refreshes. If it fails, you see a message starting **Failed to update detection rules** that says whether Check is still using the rules it last downloaded or the rules built into the extension. Either way, protection continues while you fix the problem.
 
-**Formatted View (default):**
+## Configuration Overview
 
-* **Version number** - Higher numbers are newer
-* **Last Updated** - Should be recent (within your update interval)
-* **Total Rules** - More rules generally mean better protection
-* **Rule Categories** - Shows a breakdown by rule type (exclusions, indicators, etc.)
+Shows a read-only view of the detection rules Check is using. By default the rules appear as collapsible sections. **Basic Information** is open and shows the rules **Version**, **Last Updated** date, and **Description**. Depending on what the rules file contains, further sections cover **Detection Thresholds**, **Domain Squatting Detection**, **Rogue Apps Detection**, **Phishing Indicators**, **Microsoft 365 Detection Requirements**, **Exclusion System**, and **Configuration Statistics**.
 
-**Raw JSON View:**
+* Click a section heading to open or close it.
+* Click **Expand All** to open every section. The button then reads **Collapse All**, which closes them again.
+* Click **Show Raw JSON** to see the complete detection rules file exactly as Check is using it. This is useful for advanced users and troubleshooting. Click **Show Formatted** to return to the sections.
 
-* Click "Show Raw JSON" to view the complete detection rules file
-* Useful for advanced users and troubleshooting
-* Shows the exact configuration being used by the extension
+If you see problems:
 
-**If you see problems:**
-
-* Very old "Last Updated" date → Click "Update Rules Now"
-* Version shows "Error loading" → Check your internet connection
-* No rules showing → Contact support
-
-{% hint style="warning" %}
-#### What if Settings Are Not Visible?
-
-If some settings do not appear in your version, it means your organization's IT department has set them for you. This is normal in business environments—your IT team wants to make sure everyone has the same security settings. You will also see text indicating that the extension is being managed by policy.
-{% endhint %}
+* The **Last Updated** date is very old: click **Update Rules Now**.
+* The overview shows **Failed to load configuration**: reload the options page, then contact your IT department or support if it persists.
 
 ## Troubleshooting Rule Updates
 
-### **Problem: Rules won't update**
+### Rules will not update
 
 If an update fails, Check keeps using the last rules it downloaded successfully and tries again later, so you stay protected with the most recent rules it has.
 
-1. Check your internet connection
-2. Try clicking "Update Rules Now" again
-3. If using a custom rules URL, verify that the URL is correct
-4. Contact your IT department if the problem persists
+1. Check your internet connection.
+2. Click **Update Rules Now** again.
+3. If you use a custom **Config URL**, check that the address is correct.
+4. Contact your IT department if the problem persists.
 
-### **Problem: Extension seems slow after rule update**
+### Extension seems slow after a rule update
 
-1. Wait 5-10 minutes for the new rules to fully load
-2. Restart your browser
-3. If still slow, try updating rules again
+1. Wait 5 to 10 minutes for the new rules to load fully.
+2. Restart your browser.
+3. If it is still slow, update the rules again.
 
-## Using the Rule Playground
+## Rule Playground (Beta)
 
 {% hint style="warning" %}
-Note that the Rule Playground is in beta. Some limitations affect how it handles more complex detection filters, so results may not be identical to the extension's behavior.
+The Rule Playground is in beta. It cannot fully simulate some complex rule types, so its results may not match the extension's behaviour exactly.
 {% endhint %}
 
-The rule playground is your chance to prototype and test detection rules locally.
+Lets you prototype and test detection rules locally. Nothing you do here is saved to the extension unless you update the rules file yourself.
 
-### Setting Up Candidate Rules
+### Setting up candidate rules
 
-There are two ways to build your candidate rules:
+Enter your rules in **Candidate Rules JSON**. There are two ways to build them:
 
-1. You can use the `Load Current` button to pull in the configured detection rules for the browser. You can test them as-is or add or edit the rules JSON until you have the candidate rules you want to test.
-2. Create a fully custom candidate ruleset. This should be an array. See the format of the default detection rule set for the data structure.
+1. Click **Load Current** to pull in the detection rules the browser is using. Test them as they are, or add and edit rules until you have the candidate rules you want to test.
+2. Paste your own candidate rules: a single rule object, an array of rules, or part of a detection rules file. Use the default detection rules file as a guide to the structure.
 
-Once created, you have additional tools to review your JSON.
+Three tools help you review your JSON:
 
 * [**Validate**](detection-rules.md#understanding-the-validation-tool)
-* [**Sanitize**](detection-rules.md#understanding-the-sanitize-tool)
-* **Copy**: Copies the current JSON to your clipboard. This allows you to paste it into the editor of your choice or use it to create a pull request on GitHub if you are contributing back to the source code.
+* [**Sanitize**](detection-rules.md#understanding-the-sanitise-tool)
+* **Copy**: copies the current JSON to your clipboard, so you can paste it into the editor of your choice or use it in a pull request on GitHub if you are contributing back to the project.
 
-#### Understanding the Validation Tool
+#### Understanding the validation tool
 
 What it checks:
 
 1. JSON validity
-   * Tries to parse the text. If parsing fails, it shows “Invalid JSON: \<error>” and stops.
-2. Overall shape (must be ONE of):
-   * An array of rule objects
-   * An object with a rules array (parsed.rules)
-   * A single rule object that has both id and type
-   * If none match, it will issue “JSON does not look like rule(s) array or object with 'rules'.”
-3. For each rule it inspects ONLY these fields:
-   * id: Missing → issue “Rule missing 'id'”
-   * type: Missing → issue “Rule \<id or (unknown)> missing 'type'”
-   * weight: Present but not a number → issue “Rule \<id> weight should be number”
-   * description: Missing → suggestion “Rule \<id> missing description (optional but recommended)”
+   * Tries to read the text as JSON. If that fails, it shows "Invalid JSON: \<error>" and stops.
+2. Overall shape, which must be one of:
+   * an array of rule objects
+   * an object with a `rules` array
+   * a single rule object that has both `id` and `type`
+   * If none match, it reports "JSON does not look like rule(s) array or object with 'rules'."
+3. For each rule, it inspects only these fields:
+   * `id`: if missing, it reports "Rule missing 'id'"
+   * `type`: if missing, it reports "Rule \<id or (unknown)> missing 'type'"
+   * `weight`: if present but not a number, it reports "Rule \<id> weight should be number"
+   * `description`: if missing, it suggests "Rule \<id> missing description (optional but recommended)"
 4. Output:
-   * Issues (blocking problems) listed if any
-   * Suggestions (non‑blocking) listed if any
-   * “No blocking validation issues found.” if zero issues
-   * Displays results panel; does NOT change your JSON
+   * Issues (blocking problems), if any
+   * Suggestions (non-blocking), if any
+   * "No blocking validation issues found." if there are no issues
+   * The results appear in a panel. Your JSON is not changed.
 
-What Validate does NOT do
+What Validate does not do:
 
-* Does not check regex correctness
-* Does not verify severity/action/pattern semantics
-* Does not add or remove fields
-* Does not reformat or reorder anything
-* Does not merge with stored extension rules
+* check that regular expressions are correct
+* check that severity, action, or pattern values make sense
+* add or remove fields
+* reformat or reorder anything
+* merge your rules with the rules stored in the extension
 
-#### Understanding the Sanitize Tool
+#### Understanding the sanitise tool
 
-What Sanitize actually “fixes”
+**Sanitize** only tidies whitespace, indentation, and line structure.
 
-* Only whitespace, indentation, and line structure.
+It does not change:
 
-What Sanitize does NOT change
+* field names, values, or types
+* the order of object properties
+* the order of arrays
+* missing required fields (`id`, `type`, and so on)
+* invalid logic or patterns
 
-* Field names, values, types
-* Order of object properties beyond natural JS enumeration
-* Array ordering
-* Missing required fields (`id`, `type`, etc.)
-* Invalid logic or patterns
-* It does not validate anything beyond being parseable JSON
+It does not check anything beyond whether the text is valid JSON.
 
-### Testing Your Rules
+### Testing your rules
 
-Once you have your candidate rules, you can test your ruleset by providing a test URL and sample HTML from that site. You must copy the HTML because the tool will not fetch it from the live site. The URL is needed for the ruleset evaluation. Once you have the test URL and sample HTML, select `Test Rules`. To start a fresh test, select `Clear`.
+Once you have your candidate rules, enter a **Test URL** and paste the page's HTML into **Sample HTML (will not fetch live)**. You must copy the HTML yourself because the playground does not fetch it from the live site. The URL is used when the rules are evaluated. Click **Test Rules** to run the test, or **Clear** to start again.
 
-### Reading the Test Results
+### Reading the test results
 
-Below the `Test Rules` button, you will see the output of your candidate rule set with the test URL and sample HTML.
+The results appear below **Test Rules**:
 
-* **Decision & Summary**: This provides a high-level overview of the test result, including the decision to allow, warn, or block.
-* **Threats**: This outlines the rules that identified threats in the sample HTML, along with a snippet of the HTML that triggered the detection.
-* **Unsupported Features**: This outlines the features that the playground was unable to check because of the complexity of those filters.
-* **Raw JSON**: This will allow you to view the raw output of the playground's evaluation of the sample HTML.
+* **Decision & Summary**: a high-level overview of the result, including whether the page would be allowed, warned about, or blocked.
+* **Threats**: the rules that found threats in the sample HTML, with a snippet of the HTML that triggered each detection.
+* **Unsupported Features**: the features the playground could not check because those rules are too complex to simulate.
+* **Raw JSON**: the raw output of the playground's evaluation of the sample HTML.
+
+{% hint style="warning" %}
+When your organisation manages Check through policy, the **General**, **Detection Rules** and **Branding** sections are hidden, and the page header shows **Managed by Policy**. Your IT department sets these options for you. You can still download the latest rules with the **Update Rules Now** button on the **Enterprise Managed** notice at the top of the options page.
+{% endhint %}

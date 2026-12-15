@@ -4,13 +4,15 @@ icon: apple
 
 # macOS
 
-We recommend deploying Check through your MDM if the goal is to install it automatically without user interaction.
+Deploy Check through your MDM when it needs to install automatically, without user interaction. A command-line method for Chrome is also available, but it needs each user to approve the extension.
 
-A custom `.mobileconfig` file can be uploaded to most MDMs if they don't have built-in profile-building functionality for Google Chrome or Microsoft Edge.
+## Deploy through an MDM
 
-Here's an example XML profile for a mobile configuration that installs Check in Microsoft Edge and Google Chrome.
+Most MDMs accept a custom `.mobileconfig` file, which you can use when your MDM has no built-in profile builder for Google Chrome or Microsoft Edge.
 
-```
+The example profile below force-installs Check in Google Chrome and Microsoft Edge. Replace `YOUR ORG NAME` with your organisation's name before you upload it.
+
+```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -73,9 +75,16 @@ Here's an example XML profile for a mobile configuration that installs Check in 
 </dict>
 </plist>
 ```
-You could also deploy it in Chrome from the command line by creating the appropriate JSON object in the correct location under the core `/Library` directory in macOS. Credit goes to @cezaraugusto for the script, which was slightly modified to install Check when no parameter is passed. You can also pass another Chrome extension ID after the script path to install that extension.
 
-```
+## Configure Check settings
+
+The profile above installs Check but does not set any of its options. The [`enterprise/macos-linux`](https://github.com/CyberDrain/Check/tree/dev/enterprise/macos-linux) folder in the GitHub repo holds templates that also set Check's options through policy: `check-extension-config.mobileconfig` for Chrome, and `chrome-managed-policy.json` and `edge-managed-policy.json` for Chrome and Edge. They use the same policy keys as the other deployment methods, for example `enablePageBlocking`, `blockDeviceCodeFlow`, `validPageBadgeTimeout`, `domainSquatting.protectedDomains`, `genericWebhook.events`, and `customBranding.supportUrl`.
+
+## Deploy from the command line
+
+For Chrome only, a script can write the external extension file under `/Library/Application Support/Google/Chrome/External Extensions`. The script below is adapted from one by @cezaraugusto. Run it with no argument to add Check, or pass another Chrome extension ID to add that extension instead.
+
+```bash
 #!/bin/bash
 
 # https://developer.chrome.com/docs/extensions/mv3/external_extensions/#preferences
@@ -94,7 +103,7 @@ install_chrome_extension() {
   # This URL is used by Chrome to check for updates to external extensions
   update_services_url="https://clients2.google.com/service/update2/crx"
 
-if [[ -d "$chrome_extensions_folder" ]]; then
+if [[ ! -d "$chrome_extensions_folder" ]]; then
   mkdir -p "$chrome_extensions_folder"
 fi
 
@@ -105,22 +114,25 @@ fi
   echo "Added \"$chrome_extensions_preferences_file\""
 }
 
-if [ $# -ne 1 ]; then
-  echo "Usage: $0 <extension_id>"
+if [ $# -gt 1 ]; then
+  echo "Usage: $0 [extension_id]"
   exit 1
 fi
 
 install_chrome_extension "$extension"
 
 # Usage:
-# ./install_extension.sh <extension_id>
+# ./install_extension.sh [extension_id]
 # Sample: adding React Dev Tools from the command line to Chrome
 # ./install_extension.sh fmkadmapgofadopljbjfkapdkoienihi
 ```
 
-This does not install the extension until the next time Chrome is launched. The user will then be required to approve it.
+The extension is not added until Chrome next starts, and the user then has to approve it.
 
 <img width="448" height="330" alt="SCR-20260520-krbi" src="https://github.com/user-attachments/assets/f53a13fe-c16b-4941-aa39-0799b2b32b6e" />
-Due to limitations like this, it is better to deploy the extension through an MDM.
+
+Because of that approval prompt, an MDM is the better route for managed devices.
+
+## Contribute
 
 If you have experience deploying managed macOS browser extensions, please contribute to the [docs via GitHub](https://github.com/CyberDrain/Check/tree/dev/docs). All macOS resources in the GitHub repo should be considered inaccurate until tested.
