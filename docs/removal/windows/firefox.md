@@ -9,7 +9,7 @@ Firefox reads Check's installation and settings from its `policies.json` file, s
 ## Remove Check From the Policy File
 
 1. Open `%ProgramFiles%\Mozilla Firefox\distribution\policies.json` as an administrator.
-2. Remove `check@cyberdrain.com` from `Extensions.Install` and `Extensions.Locked`, and remove the `check@cyberdrain.com` entry from `ExtensionSettings`.
+2. Remove Check's `.xpi` URL from `Extensions.Install`, remove `check@cyberdrain.com` from `Extensions.Locked`, and remove the `check@cyberdrain.com` entry from `ExtensionSettings`.
 3. Remove the `check@cyberdrain.com` entry from `3rdparty.Extensions` to clear Check's managed settings.
 4. To uninstall Check from the device, add its ID to `Extensions.Uninstall`:
 
