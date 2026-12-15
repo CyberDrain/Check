@@ -143,6 +143,7 @@ To change extension settings, for example to turn on page blocking or update bra
 1. Run the setup script again with the new values, or edit the same variables in both the `Deploy-` and `Detect-` scripts.
 2. Package the scripts again with `IntuneWinAppUtil.exe`.
 3. In Intune, update the existing app with the new package, or delete it and create it again.
+4. If you updated the existing app, also upload the new `Detect-Windows-Chrome-and-Edge.ps1` under **Detection rules**. Intune keeps the detection script separately from the package, so replacing the package alone leaves the old script in place, and Intune keeps reporting the old configuration as installed.
 
 Devices still carry the old values, so the new detection script reports the app as not installed and Intune redeploys it with the updated configuration.
 

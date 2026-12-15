@@ -50,7 +50,7 @@ Choose which events go to the webhook. None are selected by default.
 
 * **Detection Alerts**: a copy of each high or critical detection that Check reports to CIPP. Apart from device code and ClickFix blocks, these are only sent while **Enable CIPP Reporting** is on and **CIPP Server URL** is filled in.
 * **False Positive Reports**: adds a **Report False Positive** button to the block page. When a user clicks it, Check sends a report that the page was blocked in error. The button only appears while the webhook is enabled, has a URL, and has this event selected.
-* **Page Blocked**: sent each time Check blocks a page, including device code sign-in and ClickFix pages.
+* **Page Blocked**: sent each time Check blocks a page, including device code sign-in and ClickFix pages. Pages blocked for domain squatting send **Domain Squatting Detected** instead, so select both to receive every block.
 * **Rogue App Detected**: sent when a Microsoft sign-in page is requesting access for a known malicious app.
 * **Domain Squatting Detected**: sent when a site's domain imitates a protected domain, whether Check blocked the site, warned the user, or only logged it. Domain squatting detection is turned on in [Detection Rules](detection-rules.md); see [Domain Squatting Detection](../features/domain-squatting-detection.md).
 * **Threat Detected**: sent when Check flags a page as suspicious.

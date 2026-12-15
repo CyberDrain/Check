@@ -186,7 +186,7 @@ Sent when a user clicks **Report False Positive** on the block page. The button 
 
 ### page_blocked
 
-Sent each time Check blocks a page, including device code sign-in and ClickFix pages.
+Sent each time Check blocks a page, including device code sign-in and ClickFix pages. A page blocked by domain squatting detection sends [`domain_squatting_detected`](#domain_squatting_detected) instead, so subscribe to both events to receive every block.
 
 ```json
 {
