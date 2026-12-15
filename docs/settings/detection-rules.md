@@ -114,7 +114,7 @@ Lets you prototype and test detection rules locally. Nothing you do here is save
 Enter your rules in **Candidate Rules JSON**. There are two ways to build them:
 
 1. Click **Load Current** to pull in the detection rules the browser is using. Test them as they are, or add and edit rules until you have the candidate rules you want to test.
-2. Paste your own candidate rules: a single rule object, an array of rules, or part of a detection rules file. Use the default detection rules file as a guide to the structure.
+2. Paste your own candidate rules: an array of rules, or an object with a `phishing_indicators` or `rules` array, such as a detection rules file or part of one. A single rule on its own is not tested, so wrap it in an array: `[ { ... } ]`. Use the default detection rules file as a guide to the structure.
 
 Three tools help you review your JSON:
 
