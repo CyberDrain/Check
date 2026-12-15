@@ -1,166 +1,68 @@
 # Activity Logs
 
-## Controls and Configuration
+The Activity Logs section lists what Check has detected, warned about, and blocked in this browser. Use it to confirm Check is working, to find out why a page was blocked, and to collect details for support.
 
-The Activity Logs show you everything Check has been doing to protect you. Here's how to use this information effectively.
+## Logging Options
 
-## Debug and Developer Settings
+### Developer Mode (enables debug logging)
 
-### **Enable Debug Logging**
+Records much more detail: every page Check scans, genuine Microsoft sign-in pages it recognises, and internal debug messages, as well as the extra console output shown in the browser's developer tools. Without it, the log holds only security events such as threats, warnings, and blocks. Off by default. Turn it on only while troubleshooting or working with support, then turn it off again, because the extra entries fill the log quickly. Click **Save Settings** to apply the change.
 
-When enabled, Check logs additional detail about page scans, rule evaluations, and internal operations. By default, Check only logs blocked pages and security events. Enable debug logging when:
+### Simulate Enterprise Policy Mode (Dev Only)
 
-- Troubleshooting detection issues
-- Working with support to diagnose problems
-- Investigating false positives or missed detections
+Shows the options page as a user would see it with Check managed by policy, using a set of sample policies. Useful when testing a policy deployment or preparing screenshots of what users will see. This option appears only in development copies of Check loaded through **Load unpacked**; it is hidden in copies installed from a browser store. Clear it to return to your own settings.
 
-**Important:** Debug logging increases storage usage and should be disabled after troubleshooting.
+## Log Controls
 
-### **Developer Mode**
-
-Enables additional console logging visible in the browser's Developer Tools. This provides real-time information about Check's operations for advanced troubleshooting.
-
-### **Simulate Enterprise Policy Mode (Dev Only)**
-
-This development-only feature simulates how the extension behaves when managed by enterprise policies. It is useful for administrators testing policy deployments or understanding the end-user experience under policy management.
-
-## Log Filtering and Management
-
-### **Event Type Filter**
-
-Filter logs by event type to focus on specific activities:
-
-- **All Events** - Shows everything Check has logged
-- **Security Events** - Threats detected, pages blocked, warnings issued
-- **URL Access** - Pages Check has analyzed (requires debug logging)
-- **Threats Detected** - Only shows actual threats found and blocked
-- **Page Scans** - Detailed scanning activity (requires debug logging)
-- **Debug Events** - Internal operations and detailed analysis (requires debug logging)
-
-### **Log Actions**
-
-- **Refresh** - Reload the current logs from storage
-- **Clear Logs** - Permanently delete all stored logs (cannot be undone)
-- **Export Logs** - Download logs as a JSON file for support or analysis
+* **Refresh** reloads the list to include the latest activity.
+* **Clear Logs** permanently deletes every log entry after you confirm. This cannot be undone.
+* **Export Logs** downloads every log entry as a JSON file named `check-logs-` followed by the date, for example `check-logs-2026-01-15.json`. Send this file to support when reporting a problem.
 
 ## Reading Your Logs <a href="#reading-your-logs" id="reading-your-logs"></a>
 
-When you open the Activity Logs section, you'll see a table with recent activity. Here's what each column means:
+The newest 100 entries are listed, most recent first. Each row shows:
 
-- **Timestamp** - When the event happened
-- **Event Type** - What kind of activity (like "Threat Blocked" or "Page Scanned")
-- **URL/Domain** - Which website was involved
-- **Threat Level** - How dangerous it was (None, Low, Medium, High, Critical)
-- **Action Taken** - What Check did about it
-- **Details** - A summary of what happened
+* **Timestamp**: when the event happened.
+* **Event Type**: what kind of activity it was, for example **Threat Blocked** or **Page Scanned**.
+* **URL/Domain**: the site involved. Addresses of threats are defanged, with `[.]` and `[:]` in place of dots and colons, so they cannot be opened by accident.
+* **Threat Level**: how dangerous the page was: `NONE`, `LOW`, `MEDIUM`, `HIGH`, or `CRITICAL`.
+* **Action Taken**: what Check did, for example `BLOCKED`, `WARNED`, or `ALLOWED`.
+* **Details**: a summary of what happened.
 
-Additionally, clicking a row allows you to review detailed information about the event and the criteria used to determine the threat level.
-
-{% hint style="info" %}
-By default, Check only logs blocked pages. If you want to show valid login pages, check `Enable Debug Logging`.
-{% endhint %}
+Click a row to expand it and see the full details of the event, including the reasons behind its threat level.
 
 ### Understanding Common Log Entries <a href="#understanding-common-log-entries" id="understanding-common-log-entries"></a>
 
-**"Page Scanned" with Threat Level "None"**
+**Threat Blocked** with threat level `HIGH` or `CRITICAL`: Check found a dangerous page and blocked it. Blocked device code sign-in and ClickFix pages appear this way with threat level `CRITICAL` (see [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md)).
 
-- This is normal—Check scanned a page and found it safe
-- You'll see lots of these for legitimate websites
+**Security Threat Detected** with details starting **Domain squatting detected**: the site's address closely resembles one of your protected domains (see [Domain Squatting Detection](../features/domain-squatting-detection.md)). **Action Taken** shows what happened next:
 
-**"Threat Blocked" with Threat Level "High"**
+* `BLOCKED`: the page was blocked.
+* `WARNED`: a warning banner was shown and the page stayed open.
+* `LOGGED`: nothing was shown to the user. The detection was only recorded here, and sent to reporting and webhooks where those are set up.
 
-- Check found a dangerous page and blocked it
-- This is Check protecting you from a real threat
+**Page Scanned** with threat level `NONE`: Check scanned a page and found nothing wrong. These appear only while **Developer Mode (enables debug logging)** is on.
 
-**"Legitimate Access" with Threat Level "None"**
-
-- Check verified this was a real Microsoft login page
-- You can trust this page with your credentials
+**Legitimate Access** with threat level `NONE`: Check confirmed the page was a genuine Microsoft sign-in page. These also appear only while **Developer Mode (enables debug logging)** is on.
 
 ### Investigating Suspicious Activity <a href="#investigating-suspicious-activity" id="investigating-suspicious-activity"></a>
 
-If you think something suspicious happened:
+1. Note the time you were blocked or saw a warning.
+2. Look for **Threat Blocked** or **Security Threat Detected** entries around that time.
+3. Click the entry to see why Check acted.
+4. Check the **URL/Domain**: is it a site you meant to visit?
+5. If you think the page was blocked by mistake, contact your IT department with the entry's details, or see [Common Issues](../troubleshooting/common-issues.md).
 
-1. **Look for recent "Threat Blocked" entries**
-2. **Click on the entry to expand details**
-3. **Check the URL** - Does it look like a site you tried to visit?
-4. **Note the time** - Does it match when you had problems?
+For example, you tried to sign in to Microsoft 365 and were blocked. The log shows a **Threat Blocked** entry at that time for `office365-login-secure[.]com` with threat level `HIGH`, which tells you Check stopped a fake sign-in page.
 
-**Example Investigation:**
+### Preparing Logs for Support <a href="#configuring-log-detail-level" id="configuring-log-detail-level"></a>
 
-You tried to log in to Office 365 but were blocked. The logs show:
+1. Turn on **Developer Mode (enables debug logging)** and click **Save Settings**.
+2. Reproduce the problem.
+3. Click **Export Logs** straight away.
+4. Turn **Developer Mode (enables debug logging)** off again and click **Save Settings**.
+5. Send the exported file to support, or check [Common Issues](../troubleshooting/common-issues.md) first.
 
-* **Timestamp:** 2024-01-15 14:30:22
-* **Event Type:** Threat Blocked
-* **URL:** office365-login-secure.com (suspicious domain)
-* **Threat Level:** High
-* **Details:** Phishing page impersonating Microsoft login
+## When Check Is Managed by Policy
 
-This shows that Check correctly blocked a fake Office 365 page.
-
-### Configuring Log Detail Level <a href="#configuring-log-detail-level" id="configuring-log-detail-level"></a>
-
-**For regular users:**
-
-- Leave "Enable Debug Logging" unchecked
-- Leave "Enable Developer Console Logging" unchecked
-- Leave "Simulate Enterprise Policy Mode (Dev Only)" unchecked
-
-**For troubleshooting or working with support:**
-
-1. Check "Enable Debug Logging"
-2. Reproduce the problem
-3. Export logs (see below)
-4. Send logs to support (see [Common Issues](../troubleshooting/common-issues.md) for additional troubleshooting steps)
-5. Uncheck debug logging when done (saves storage space)
-
-**For admins wanting to simulate the end-user experience:**
-
-1. Click "Simulate Enterprise Policy Mode (Dev Only)"
-2. Review behavior, investigate settings, and capture screenshots for documentation
-3. Uncheck the setting when done and refresh the page to return to normal operations
-
-### Managing Your Log Data <a href="#managing-your-log-data" id="managing-your-log-data"></a>
-
-**Refreshing Logs:**
-
-- Click "Refresh" to see the latest activity
-- Useful if you just experienced a security event
-
-**Clearing Old Logs:**
-
-1. Click "Clear Logs"
-2. Confirm you want to delete all log history
-3. **Warning:** This permanently deletes all logs
-
-**Exporting Logs for Support:**
-
-1. Click "Export Logs"
-2. Choose where to save the file
-3. The file will be named like `check-logs-2024-01-15.json`
-4. Send this file to support when reporting issues
-
-### Real-World Scenarios <a href="#real-world-scenarios" id="real-world-scenarios"></a>
-
-**Scenario 1: Checking if Check is working**
-
-1. Go to Activity Logs
-2. Look for recent "Page Scanned" entries
-3. If you see recent entries, Check is working
-4. If no recent entries, try visiting a Microsoft website to test
-
-**Scenario 2: Investigating a blocked page**
-
-1. Note the time when you were blocked
-2. Go to Activity Logs
-3. Look for "Threat Blocked" entries around that time
-4. Click the entry to see why it was blocked
-5. If you think it was blocked incorrectly, contact support with the log details or check [Common Issues](../troubleshooting/common-issues.md) for known problems
-
-**Scenario 3: Preparing for support**
-
-1. Enable debug logging
-2. Try to reproduce the problem
-3. Export logs immediately after the problem occurs
-4. Disable debug logging
-5. Send the exported file to support or check [Common Issues](../troubleshooting/common-issues.md) first
+When your organisation manages Check through policy, the options page opens on Activity Logs, because the General, Detection Rules, and Branding sections are hidden. You can still read, refresh, and export the logs, and **Developer Mode (enables debug logging)** stays available for troubleshooting; the save button reads **Save Available Settings** instead of **Save Settings**. **Clear Logs** is hidden, so the history stays available for your IT department to investigate incidents. The **Enterprise Managed** notice at the top of the page includes an **Update Rules Now** button that downloads the latest detection rules straight away.

@@ -1,13 +1,27 @@
 # Chrome and Edge (Windows)
 
-If you need to fully remove Check managed enterprise configuration from Windows endpoints, use the uninstall script instead of manually deleting registry values.
+To fully remove Check's managed enterprise configuration from Windows endpoints, use the uninstall script instead of deleting registry values by hand.
 
-This removes all extension-specific policy values created during deployment for both Chrome and Edge, including nested settings such as domain squatting, webhook, branding, and allowlist values.
+For both Chrome and Edge, the script removes every policy value created during deployment, including nested settings such as domain squatting, webhook, branding, and allowlist values. It also removes the extension's installation entry, including the force-install and toolbar pin settings. Running it on an endpoint that is already clean does no harm: it reports each item as already removed.
 
-## Uninstall Script
+When you deployed Check through Intune, change the app assignment to **Uninstall** instead, and Intune runs the same script for you. See [Domain Deployment](../../deployment/chrome-edge-deployment-instructions/windows/domain-deployment.md).
 
-1. Run the script as Administrator on the target endpoint.
-2. Use the script when testing policy changes and you want a clean baseline before redeploying.
-3. After running the script, restart Chrome and Edge to ensure that their policies refresh.
+## Uninstall script
+
+{% stepper %}
+{% step %}
+### Run the script
+
+Download the script and run it as Administrator on the target endpoint.
 
 <a href="https://raw.githubusercontent.com/CyberDrain/Check/refs/heads/main/enterprise/Remove-Windows-Chrome-and-Edge.ps1" class="button primary">Download the Uninstall Script from GitHub</a>
+{% endstep %}
+
+{% step %}
+### Restart the browsers
+
+Restart Chrome and Edge so they refresh their policies.
+{% endstep %}
+{% endstepper %}
+
+Run the script before redeploying when you test policy changes, so you start from a clean baseline.

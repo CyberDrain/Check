@@ -1,38 +1,65 @@
 # Domain Deployment
 
+Deploy and configure Check on domain-joined or Intune-managed Windows devices for both Chrome and Edge, using Intune, Group Policy, or a CIPP standard.
+
 {% tabs %}
 {% tab title="Intune" %}
-The simplest method of Intune deployment is through a Win32 script. Follow the steps below to deploy Check with Intune.
+The simplest method of Intune deployment is a Win32 app built from three PowerShell scripts: one to deploy, one to remove, and one to detect.
 
-***
+## Generate the scripts
 
-### Setup Script
+{% stepper %}
+{% step %}
+### Download the setup script
 
-1. Download a copy of the Setup-Windows-Chrome-and-Edge.ps1 script from the Check repository on GitHub using the button below.
+Download a copy of `Setup-Windows-Chrome-and-Edge.ps1` from the Check repository on GitHub.
 
 <a href="https://raw.githubusercontent.com/CyberDrain/Check/refs/heads/main/enterprise/Setup-Windows-Chrome-and-Edge.ps1" class="button primary">Download script</a>
+{% endstep %}
 
-2. Run the script locally on your computer to generate the following scripts:
-   1. Deploy-Windows-Chrome-and-Edge.ps1
-   2. Remove-Windows-Chrome-and-Edge.ps1
-   3. Detect-Windows-Chrome-and-Edge.ps1
-3. The setup script will prompt you to configure Check. Follow its guidance to ensure that you enter each value accurately. These values will be used by both the deployment and detection scripts to verify that the extension is properly deployed.
-4. Set the output location the script will use to generate the three new scripts.
+{% step %}
+### Run the setup script
+
+Run the script in PowerShell on your own computer. It downloads the latest deployment, removal, and detection scripts from GitHub, so the computer needs internet access.
+{% endstep %}
+
+{% step %}
+### Answer the prompts
+
+The script asks for each setting in turn, grouped as **Extension Configuration Settings**, **CIPP Reporting**, **Generic Webhook Settings**, **URL Allowlist**, and **Custom Branding Settings**. Press Enter to accept the default shown in brackets. On/off settings take `0` or `1`, and lists such as the URL allowlist, protected domains, and webhook event types take one value per line, finishing with a blank line.
+
+The CIPP server URL and tenant are only asked for when you enable CIPP reporting, and the webhook URL and event types only when you enable the generic webhook. Text values cannot contain double quotes.
+
+When you leave the protected domains list blank, domain squatting detection protects the domains in the URL allowlist instead.
+{% endstep %}
+
+{% step %}
+### Choose the output folder
+
+Enter the folder to write the scripts to, or press Enter to use the current folder. The script creates the folder if it does not exist, then writes:
+
+* `Deploy-Windows-Chrome-and-Edge.ps1`
+* `Remove-Windows-Chrome-and-Edge.ps1`
+* `Detect-Windows-Chrome-and-Edge.ps1`
+
+The deployment and detection scripts both carry the values you entered, so the detection script can confirm the extension is configured exactly as deployed.
+{% endstep %}
+{% endstepper %}
 
 {% hint style="info" %}
-You can also download the three scripts directly from the Check GitHub repo and edit the configuration settings manually.
+You can also download the three scripts directly from the Check GitHub repository and edit the configuration variables by hand. Set identical values in both `Deploy-Windows-Chrome-and-Edge.ps1` and `Detect-Windows-Chrome-and-Edge.ps1`, or Intune reinstalls the app on every check.
 {% endhint %}
 
-***
+## Add the app to Intune
 
-### Adding to Intune
-
-#### Prerequisites
+You need:
 
 * Microsoft Intune admin access
-* The [Microsoft Win32 Content Prep Tool](https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool) (`IntuneWinAppUtil.exe`) to package scripts as `.intunewin` files
+* The [Microsoft Win32 Content Prep Tool](https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool) (`IntuneWinAppUtil.exe`) to package the scripts as an `.intunewin` file
 
-#### Step 1: Package the Scripts
+{% stepper %}
+{% step %}
+### Package the scripts
 
 Intune Win32 apps require an `.intunewin` package. Place your three configured scripts in a folder, then run:
 
@@ -41,23 +68,29 @@ Intune Win32 apps require an `.intunewin` package. Place your three configured s
 ```
 
 This creates `Deploy-Windows-Chrome-and-Edge.intunewin`.
+{% endstep %}
 
-#### Step 2: Create the Win32 App in Intune
+{% step %}
+### Create the Win32 app
 
-1. Open the [Microsoft Intune admin center](https://intune.microsoft.com)
-2. Navigate to **Apps** > **Windows**
-3. Click **Add** > Select **Windows app (Win32)** > **Select**
-4. Upload the `.intunewin` file created in Step 1
+1. Open the [Microsoft Intune admin center](https://intune.microsoft.com).
+2. Go to **Apps** > **Windows**.
+3. Select **Add**, choose **Windows app (Win32)**, then **Select**.
+4. Upload the `.intunewin` file you created.
+{% endstep %}
 
-#### Step 3: Configure App Information
+{% step %}
+### Enter the app information
 
 | Field       | Value                                                                                                        |
 | ----------- | ------------------------------------------------------------------------------------------------------------ |
 | Name        | `Check by CyberDrain - Browser Extension`                                                                    |
 | Description | `Deploys and configures the Check by CyberDrain phishing protection extension for Chrome and Edge browsers.` |
 | Publisher   | Your company name or `CyberDrain`                                                                            |
+{% endstep %}
 
-#### Step 4: Configure Program Settings
+{% step %}
+### Configure the program
 
 | Field                   | Value                                                                             |
 | ----------------------- | --------------------------------------------------------------------------------- |
@@ -65,74 +98,177 @@ This creates `Deploy-Windows-Chrome-and-Edge.intunewin`.
 | Uninstall command       | `powershell.exe -ExecutionPolicy Bypass -File Remove-Windows-Chrome-and-Edge.ps1` |
 | Install behavior        | **System**                                                                        |
 | Device restart behavior | **No specific action**                                                            |
+{% endstep %}
 
-#### Step 5: Configure Requirements
+{% step %}
+### Set the requirements
 
 | Field                         | Value                                                   |
 | ----------------------------- | ------------------------------------------------------- |
 | Operating system architecture | **64-bit**                                              |
 | Minimum operating system      | **Windows 10 1607** (or your minimum supported version) |
+{% endstep %}
 
-#### Step 6: Configure Detection Rules
+{% step %}
+### Add the detection rule
 
-1. Under **Detection rules**, select **Use a custom detection script**
-2. Upload `Detect-Windows-Chrome-and-Edge.ps1`
-3. Set the following:
+Under **Detection rules**, select **Use a custom detection script**, upload `Detect-Windows-Chrome-and-Edge.ps1`, and set:
 
 | Field                                          | Value  |
 | ---------------------------------------------- | ------ |
 | Run script as 32-bit process on 64-bit clients | **No** |
 | Enforce script signature check                 | **No** |
 
-Keep **Run script as 32-bit process on 64-bit clients** set to **No** so the detection script runs in the 64-bit PowerShell/registry context on 64-bit devices. This is important because the script checks values under `HKLM:\SOFTWARE\Policies\...`; running it as 32-bit could read redirected `WOW6432Node` paths and cause detection to fail incorrectly. The detection script checks that all registry keys written by the install script exist and have the correct values. It exits with code `0` when everything matches (app detected) and code `1` when any value is missing or wrong (app not detected, triggers reinstall).
+Keep **Run script as 32-bit process on 64-bit clients** set to **No**. The script reads values under `HKLM:\SOFTWARE\Policies\`, and as a 32-bit process it could read the redirected `WOW6432Node` location instead and report the app as missing.
 
-#### Step 7: Assign the App
+The detection script checks every registry value the deployment script writes, for both Chrome and Edge, including the exact entries in the URL allowlist, protected domains, and webhook event lists. It exits with code `0` when everything matches (app detected) and code `1` at the first value that is missing or different (app not detected, so Intune reinstalls it).
+{% endstep %}
 
-1. Under **Assignments**, click **Add group** under **Required**
+{% step %}
+### Assign the app
+
+1. Under **Assignments**, select **Add group** under **Required**.
 2. Choose your target:
-   * **All devices** — deploys to every Intune-managed Windows device
-   * **All users** — deploys to devices used by any licensed user
-   * **Select groups** — deploy to specific Azure AD / Entra ID groups
-3. Click **Review + create** > **Create**
+   * **All devices** deploys to every Intune-managed Windows device.
+   * **All users** deploys to devices used by any licensed user.
+   * **Select groups** deploys to specific Microsoft Entra ID groups.
+3. Select **Review + create**, then **Create**.
+{% endstep %}
+{% endstepper %}
 
-### Updating Settings
+## Update settings
 
-When you need to change extension settings (e.g., enable page blocking or update branding):
+To change extension settings, for example to turn on page blocking or update branding:
 
-1. Re-run the setup script with new values, or manually edit the config blocks in both `Deploy-` and `Detect-` scripts
-2. Re-package with `IntuneWinAppUtil.exe`
-3. In Intune, either update the existing app or delete and recreate it with the new package
+1. Run the setup script again with the new values, or edit the same variables in both the `Deploy-` and `Detect-` scripts.
+2. Package the scripts again with `IntuneWinAppUtil.exe`.
+3. In Intune, update the existing app with the new package, or delete it and create it again.
 
-Because the detection script body changes when settings change, Intune will detect the app as "not installed" on endpoints and automatically redeploy with the updated configuration.
+Devices still carry the old values, so the new detection script reports the app as not installed and Intune redeploys it with the updated configuration.
 
-### Uninstalling
+## Uninstall
 
-To remove the extension from managed devices:
+* **Change the assignment:** in Intune, change the app assignment from **Required** to **Uninstall**. Intune runs `Remove-Windows-Chrome-and-Edge.ps1` on the targeted devices.
+* **Delete the app:** deleting the app from Intune stops management but does not remove the registry values from devices that already have them.
 
-* **Option A:** In Intune, change the app assignment from **Required** to **Uninstall**. Intune will run the `Remove-Windows-Chrome-and-Edge.ps1` script on targeted devices.
-* **Option B:** Delete the app from Intune entirely. Note that this stops management but does not actively remove the registry keys from devices that already have them.
+For what the removal script removes, see [Chrome and Edge (Windows)](../../../removal/windows/chrome-edge.md).
 
-### Troubleshooting
+## Troubleshooting
 
-* **Extension not appearing after deployment:** Check that the install script ran as System (not User). Verify registry keys exist under `HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionSettings\` and `HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionSettings\`.
-* **Intune keeps reinstalling the app:** The detection script values don't match what the install script wrote. Ensure both scripts have identical configuration values.
-* **Detection script shows as failed:** Run the detection script manually on a test device as Administrator to see which check fails (it will exit at the first mismatch).
+<details>
+
+<summary>The setup script says an expected pattern was not found</summary>
+
+The scripts it downloaded from GitHub no longer match the version of the setup script you are running, and it stops without writing any files. Download the latest setup script and run it again.
+
+</details>
+
+<details>
+
+<summary>The extension does not appear after deployment</summary>
+
+Check that the install command ran as **System**, not as the user. Confirm the registry keys exist under `HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionSettings\` and `HKLM:\SOFTWARE\Policies\Microsoft\Edge\ExtensionSettings\`.
+
+</details>
+
+<details>
+
+<summary>Intune keeps reinstalling the app</summary>
+
+The values in the detection script do not match what the deployment script wrote. Make sure both scripts carry identical configuration values.
+
+</details>
+
+<details>
+
+<summary>The detection script reports the app as not installed</summary>
+
+Run the detection script manually as Administrator on a test device. It stops at the first mismatch and prints the browser, the registry location, the value name, and the expected and actual values.
+
+</details>
 {% endtab %}
 
 {% tab title="Group Policy" %}
-1. Download the following files from the Check repository on GitHub:
-   1. ​[Deploy-ADMX.ps1](https://github.com/CyberDrain/Check/blob/main/enterprise/Deploy-ADMX.ps1)
-   2. ​[Check-Extension.admx](https://github.com/CyberDrain/Check/blob/main/enterprise/admx/Check-Extension.admx)​
-   3. ​[Check-Extension.adml](https://github.com/CyberDrain/Check/blob/main/enterprise/admx/en-US/Check-Extension.adml)​
-2. Run `Deploy-ADMX.ps1`. As long as you keep the other two files in the same folder, it will correctly add the available objects to Group Policy.
-3. Open Group Policy and create a policy using the imported settings at `Computer Configuration → Policies → Administrative Templates → CyberDrain → Check - Microsoft 365 Phishing Protection`.
+The Check administrative templates add Group Policy settings that install Check in Chrome and Edge and configure every managed setting.
+
+## Install the templates
+
+{% stepper %}
+{% step %}
+### Download the files
+
+Download the following files from the Check repository on GitHub:
+
+* [Deploy-ADMX.ps1](https://github.com/CyberDrain/Check/blob/main/enterprise/Deploy-ADMX.ps1)
+* [Check-Extension.admx](https://github.com/CyberDrain/Check/blob/main/enterprise/admx/Check-Extension.admx)
+* [Check-Extension.adml](https://github.com/CyberDrain/Check/blob/main/enterprise/admx/en-US/Check-Extension.adml)
+
+Keep the same folder layout as the repository: `Deploy-ADMX.ps1` in a folder, `Check-Extension.admx` in an `admx` folder beside it, and `Check-Extension.adml` in `admx\en-US`.
+{% endstep %}
+
+{% step %}
+### Run the deployment script
+
+Run `Deploy-ADMX.ps1` from an elevated PowerShell session.
+
+| Command                                   | Installs the templates to                                    |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `.\Deploy-ADMX.ps1`                       | This computer only (`%SystemRoot%\PolicyDefinitions`)        |
+| `.\Deploy-ADMX.ps1 -Scope Domain`         | The domain's central store in SYSVOL, for every domain controller |
+
+With `-Scope Domain`, the script uses the domain of the signed-in user. Add `-DomainName contoso.com` to choose another. Add `-Uninstall` to either command to remove the templates.
+{% endstep %}
+
+{% step %}
+### Create the policy
+
+Open Group Policy Management, create or edit a Group Policy Object, and go to **Computer Configuration** > **Policies** > **Administrative Templates** > **CyberDrain** > **Check - Phishing Protection**. Settings for each browser are in the **Microsoft Edge** and **Google Chrome** folders.
 
 ![](<../../../.gitbook/assets/image (2).png>)
+{% endstep %}
+{% endstepper %}
+
+## Available policies
+
+Both browser folders contain the same policies; the Chrome versions end in `(Chrome)`. Configure each browser your users have.
+
+Enable **Configure Check extension installation (Edge)** or **Configure Check extension installation (Chrome)** to install Check. It force-installs the extension so users cannot remove it, keeps it updated from the browser's store, and pins it to the toolbar. The remaining policies set Check's options:
+
+| Policy                                                   | Policy key                          |
+| -------------------------------------------------------- | ----------------------------------- |
+| Display security notifications                           | `showNotifications`                 |
+| Show valid page badge                                    | `enableValidPageBadge`              |
+| Valid page badge timeout                                 | `validPageBadgeTimeout`             |
+| Enable page blocking                                     | `enablePageBlocking`                |
+| Block device code sign-in                                | `blockDeviceCodeFlow`               |
+| Block ClickFix attacks                                   | `blockClickFix`                     |
+| Enable CIPP reporting                                    | `enableCippReporting`               |
+| CIPP server URL                                          | `cippServerUrl`                     |
+| CIPP tenant identifier                                   | `cippTenantId`                      |
+| Enable generic webhook                                   | `genericWebhook.enabled`            |
+| Generic webhook URL                                      | `genericWebhook.url`                |
+| Generic webhook event types                              | `genericWebhook.events`             |
+| Custom detection rules URL                               | `customRulesUrl`                    |
+| Detection rules update interval                          | `updateInterval`                    |
+| URL allowlist (URLs with wildcards or regex patterns)    | `urlAllowlist`                      |
+| Enable domain squatting detection                        | `domainSquatting.enabled`           |
+| Domain squatting protected domains                       | `domainSquatting.protectedDomains`  |
+| Company name                                             | `customBranding.companyName`        |
+| Product name                                             | `customBranding.productName`        |
+| Support email address                                    | `customBranding.supportEmail`       |
+| Support URL                                              | `customBranding.supportUrl`         |
+| Privacy URL                                              | `customBranding.privacyPolicyUrl`   |
+| About URL                                                | `customBranding.aboutUrl`           |
+| Primary theme color                                      | `customBranding.primaryColor`       |
+| Company logo URL                                         | `customBranding.logoUrl`            |
+| Enable debug logging                                     | `enableDebugLogging`                |
+
+Supported webhook event types are listed in [Webhooks](../../../webhooks.md).
 {% endtab %}
 
 {% tab title="CIPP Standard" %}
-You can use a CIPP standard to deploy Check. It works the same way as the [#intune](domain-deployment.md#intune "mention") instructions, but CIPP handles the installation and detection-script creation.
+A CIPP standard can deploy Check for you. It works the same way as the method on the **Intune** tab, but CIPP handles the installation and creates the detection script.
 
-For more, see our [Standards documentation](https://standards.cipp.app/standards/deploycheckchromeextension).
+For more, see the [CIPP Standards documentation](https://standards.cipp.app/standards/deploycheckchromeextension).
 {% endtab %}
 {% endtabs %}

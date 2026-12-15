@@ -1,336 +1,105 @@
 # Branding
 
-The Branding section lets you customize how Check looks. This is especially useful for organizations that want consistent branding.
+The Branding section replaces Check's name, logo, colour, and support links with your organisation's own, so users see who protects them and where to get help.
 
-{% hint style="info" %}
-**For individual users**
+## Where Branding Appears
 
-Most individual users can skip this section unless they want to personalize the extension.
-{% endhint %}
-
-## Overview
-
-All user-facing components (suspicious login banner, blocked page, extension popup, and options page) use the same branding configuration. Your custom branding will be displayed consistently across:
-
-* **Suspicious Login Banner** - Warning banner shown on potentially malicious sites
-* **Blocked Page** - Full-page block screen for confirmed threats
-* **Extension Popup** - Extension icon popup
-* **Options Page** - Extension settings page
+* **Extension popup**: the product name and logo in the header, the primary colour, your company name in the footer, and the **Support**, **Privacy**, and **About** links.
+* **Options page**: the product name and logo in the sidebar, and the primary colour.
+* **Blocked page**: the heading reads **Access Blocked by** your product name, the footer reads **Protected by** your company name, and the logo and primary colour are applied. The **Contact Admin** button appears only when a support email is set.
+* **Warning banner**: your logo and **Protected by** your company name. When a support email is set, the banner also offers a **Report as clean/safe** link that emails your support address.
 
 ## Company Information
 
-{% hint style="warning" %}
-**What if Settings Are Not Visible?**
+### Company Name
 
-If some settings do not appear in your version, it means your organization's IT department has set them for you. This is normal in business environments—your IT team wants to make sure everyone has the same security settings. You will also see text indicating that the extension is being managed by policy.
-{% endhint %}
+The name shown as **Protected by** on the blocked page and warning banner, and in the popup footer. If you leave it empty, the blocked page and banner use the product name instead.
 
-### Branding Properties
+### Product Name
 
-You can customize the following properties:
+What the extension calls itself, for example "Contoso Security" instead of "Check". It appears in the popup header, the options page sidebar, and the blocked page heading. If you leave it empty, Check is used.
 
-1. **Company Name** - Enter your organization's name. This appears in the extension interface and blocked page messages (displayed as "Protected by \[Company Name]").
-2. **Product Name** - What you want to call the extension (like "Contoso Security" instead of "Check"). This replaces the default "Check" branding throughout the interface.
-3. **Support Email** - The email address users should contact for help. This address is used by the "Contact Admin" button when phishing sites are blocked.
-4. **Support URL** - URL opened by the popup **Support** link (for example, `https://support.yourcompany.com`).
-5. **Privacy Policy URL** (`privacyPolicyUrl`) - URL opened by the popup **Privacy** link (for example, `https://yourcompany.com/privacy`).
-6. **About URL** (`aboutUrl`) - URL opened by the popup **About** link. Leave empty to use the built-in extension About page.
+### Support Email
+
+The address users contact for help. The **Contact Admin** button on the blocked page opens an email to this address with details of the blocked page, and the warning banner's **Report as clean/safe** link emails it too. If you leave it empty, both are hidden. Set this if you want users to be able to reach you from a block.
+
+### Support URL
+
+The page opened by the **Support** link in the popup, for example `https://support.yourcompany.com`. If you leave it empty, the **Support** link does nothing.
+
+### Privacy URL
+
+The page opened by the **Privacy** link in the popup, for example `https://yourcompany.com/privacy`. If you leave it empty, the **Privacy** link does nothing.
+
+### About URL
+
+The page opened by the **About** link in the popup, for example `https://yourcompany.com/about`. If you leave it empty, the link opens Check's own [About](about.md) page.
 
 ## Visual Customization
 
-1. **Primary Color** - Choose a color that matches your brand (hex format, e.g., `#FF5733`). This color is applied to buttons, headers, and other interface elements throughout the extension.
-2. **Logo URL** - Link to your company logo or local path (e.g., `https://cdn.example.com/logo.png` or `images/custom-logo.png`). This replaces the default Check logo in the extension popup, options page, and blocked page warnings.
+### Primary Color
 
-## Live Preview
+The main colour for buttons and highlights in the popup, the options page, and the blocked page. The default is Check orange, `#F77F00`.
 
-The branding preview shows you exactly how your customizations will appear to users. Changes are reflected immediately as you modify the settings, showing:
+### Logo URL
 
-* Your custom logo and company name in the header
-* How the primary color affects buttons and interface elements
-* The overall visual appearance users will see
+The web address of your logo, for example `https://yourcompany.com/logo.png`. It replaces the Check logo in the popup, the options page, the blocked page, and the warning banner. If the image cannot be loaded, the popup and options page fall back to the Check logo. Use an `https://` address that anyone can open without signing in; a square image around 48 by 48 pixels, and no larger than 128 by 128 pixels, displays best.
 
-## Configuration Methods
+## Preview
 
-### Method 1: Manual Configuration (Options Page)
+Shows how the popup header and a sample button look with your product name, logo, and primary colour. It updates as you type, before you save. Click **Save Settings** to apply your branding.
 
-**Works with:** Chrome, Edge, Firefox
+## Setting Branding by Policy
 
-1. Open the extension's Options page
-2. Navigate to the "Branding" section
-3. Fill in your branding information:
-   * Company Name
-   * Logo (upload or provide URL)
-   * Primary Color
-   * Support Email
-   * Support URL
-   * Privacy Policy URL
-   * About URL
-4. Click "Save"
-
-Your branding will be applied immediately to all components.
-
-### Method 2: Group Policy (GPO) - Chrome & Edge
-
-For enterprise deployments using Windows Group Policy:
-
-1. Create a new GPO or edit an existing one
-2. Navigate to: `Computer Configuration > Administrative Templates > Google Chrome > Extensions`
-3. Add a policy for the Check extension with the following structure:
-
-```json
-{
-  "customBranding": {
-    "companyName": "Your Company",
-    "logoUrl": "https://example.com/logo.png",
-    "primaryColor": "#FF5733",
-    "supportEmail": "security@example.com",
-    "supportUrl": "https://support.example.com",
-    "privacyPolicyUrl": "https://example.com/privacy",
-    "aboutUrl": "https://example.com/about"
-  }
-}
-```
-
-4. Apply the policy to target computers
-5. The extension will automatically use the enterprise branding on managed devices
-
-### Method 3: Firefox Policies (policies.json)
-
-**Works with:** Firefox only
-
-For Firefox deployments, configure branding through the `policies.json` file:
-
-1. Locate or create the policies file:
-   * **Windows:** `%ProgramFiles%\Mozilla Firefox\distribution\policies.json`
-   * **macOS:** `/Applications/Firefox.app/Contents/Resources/distribution/policies.json`
-   * **Linux:** `/etc/firefox/policies/policies.json`
-2. Add the branding configuration under `3rdparty.Extensions`:
-
-```json
-{
-  "policies": {
-    "3rdparty": {
-      "Extensions": {
-        "check@cyberdrain.com": {
-          "customBranding": {
-            "companyName": "Your Company",
-            "productName": "Security Extension",
-            "supportEmail": "security@example.com",
-            "supportUrl": "https://support.example.com",
-            "privacyPolicyUrl": "https://example.com/privacy",
-            "aboutUrl": "https://example.com/about",
-            "primaryColor": "#FF5733",
-            "logoUrl": "https://example.com/logo.png"
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-3. Save the file and restart Firefox
-
-**Note:** The Firefox extension ID is `check@cyberdrain.com`.
-
-### Method 4: Microsoft Intune - Chrome & Edge
-
-For organizations using Microsoft Intune for Chrome and Edge:
-
-1. Create a new Configuration Profile
-2. Select "Custom" configuration
-3. Add the branding configuration as a JSON payload:
-
-```json
-{
-  "customBranding": {
-    "companyName": "Your Company",
-    "logoUrl": "https://example.com/logo.png",
-    "primaryColor": "#FF5733",
-    "supportEmail": "security@example.com",
-    "supportUrl": "https://support.example.com",
-    "privacyPolicyUrl": "https://example.com/privacy",
-    "aboutUrl": "https://example.com/about"
-  }
-}
-```
-
-4. Assign the profile to user or device groups
-5. Branding will be applied to enrolled devices
-
-### Method 5: Chrome Enterprise Policy
-
-For Chrome Enterprise customers:
-
-1. Access the Google Admin Console
-2. Navigate to: `Devices > Chrome > Apps & Extensions`
-3. Select the Check extension
-4. Add the branding configuration under "Policy for extensions"
-5. Save and publish the policy
-
-### Method 6: Windows Registry (Advanced) - Chrome & Edge
-
-For direct registry configuration with Chrome/Edge:
-
-1. Open Registry Editor
-2. Navigate to: `HKLM\Software\Policies\Google\Chrome\3rdparty\extensions\[extension-id]`
-3. Create a new key named `customBranding`
-4. Add string values for each branding property
-5. Restart the browser
-
-## Configuration Priority
-
-When multiple configuration methods are used, they are applied in this order (highest to lowest priority):
-
-1. **Enterprise Policy** (GPO/Intune/Chrome Enterprise/Firefox Policies)
-2. **Manual Configuration** (Options page)
-3. **Default Configuration** (Built-in defaults)
-
-Enterprise policies always take precedence over manual settings.
-
-## Logo Requirements and Tips
-
-### **Technical requirements:**
-
-* Format: PNG, JPG, or SVG
-* Size: 48x48 pixels recommended (maximum 128x128, recommended 200x200px or smaller for enterprise deployments)
-* Must be accessible via HTTPS URL
-
-### **Design tips:**
-
-* Use a square logo for best results
-* Ensure it looks good on both light and dark backgrounds
-* Keep it simple—small logos need to be clear
-
-### **Common logo hosting options:**
-
-* Your company website: `https://yourcompany.com/logo.png`
-* Cloud storage: Upload to Google Drive, Dropbox, etc., and get a public link
-* Image hosting: Use services like Imgur or similar
-
-## Browser-Specific Notes
-
-### Firefox
-
-* Uses extension ID: `check@cyberdrain.com`
-* Configuration is managed through the `policies.json` file
-* Policies file location varies by operating system
-
-### Chrome & Edge
-
-* Configuration is available through GPO, Intune, or Chrome Enterprise Policy
-* Uses Windows Registry for advanced configurations
-* Supports standard Chrome extension policy format
-
-## Troubleshooting Branding Issues
-
-### **Logo not showing:**
-
-1. Check that the URL is correct and accessible
-2. Try opening the logo URL in a new browser tab
-3. Make sure the URL starts with `https://`
-4. Verify the image file isn't too large
-5. Verify that logo URLs are publicly accessible (if using an external URL)
-6. Check the image format (PNG, JPG, and SVG are supported)
-7. Ensure image size is reasonable
-
-### **Colors not applying:**
-
-1. Make sure you clicked "Save Settings"
-2. Try refreshing the page
-3. Check if your organization has locked branding settings
-
-### **Preview not updating:**
-
-1. Try changing the color slightly and changing it back
-2. Refresh the settings page
-3. Clear your browser cache if problems persist
-
-### **Branding Not Appearing**
-
-* Verify the configuration is saved correctly
-* Check browser console for errors
-* Ensure logo URLs are accessible
-* Restart the browser after configuration changes
-
-### **Enterprise Policy Not Working**
-
-* Verify the policy is applied to the correct organizational unit
-* Check that the extension ID matches your deployment
-* Allow 15-30 minutes for policy propagation
-* Run `gpupdate /force` on Windows to force policy refresh
-
-## Example Configurations
-
-### **Example 1: Small Business Setup**
-
-```
-Company Name: Smith & Associates Law
-Product Name: Smith Security
-Support Email: it@smithlaw.com
-Primary Color: #1f4e79 (professional blue)
-Logo URL: https://smithlaw.com/images/logo-small.png
-```
-
-### **Example 2: Large Corporation**
-
-```
-Company Name: Global Manufacturing Inc.
-Product Name: GMI Security Suite
-Support Email: cybersecurity@globalmfg.com
-Primary Color: #c41e3a (corporate red)
-Logo URL: https://assets.globalmfg.com/security/gmi-logo-48.png
-```
-
-### **Example 3: Basic Branding (Chrome/Edge)**
-
-```json
-{
-  "customBranding": {
-    "companyName": "Acme Corp",
-    "primaryColor": "#00AA00"
-  }
-}
-```
-
-### **Example 4: Full Branding (Chrome/Edge)**
+For IT admins. Branding set by policy overrides anything set on the options page, and the Branding section is hidden from users. Every option above is a `customBranding` policy setting:
 
 ```json
 {
   "customBranding": {
     "companyName": "Contoso Corporation",
     "productName": "Contoso Defender",
-    "logoUrl": "https://contoso.com/assets/logo.png",
-    "primaryColor": "#0078D4",
     "supportEmail": "security@contoso.com",
     "supportUrl": "https://support.contoso.com",
     "privacyPolicyUrl": "https://contoso.com/privacy",
-    "aboutUrl": "https://contoso.com/about"
+    "aboutUrl": "https://contoso.com/about",
+    "primaryColor": "#0078D4",
+    "logoUrl": "https://contoso.com/assets/logo.png"
   }
 }
 ```
 
-### **Example 5: Firefox Policy Example**
+Include only the settings you want to set. How you deliver them depends on the browser and tool:
 
-```json
-{
-  "policies": {
-    "3rdparty": {
-      "Extensions": {
-        "check@cyberdrain.com": {
-          "customBranding": {
-            "companyName": "Contoso Corporation",
-            "productName": "Contoso Defender",
-            "logoUrl": "https://contoso.com/assets/logo.png",
-            "primaryColor": "#0078D4",
-            "supportEmail": "security@contoso.com",
-            "supportUrl": "https://support.contoso.com",
-            "privacyPolicyUrl": "https://contoso.com/privacy",
-            "aboutUrl": "https://contoso.com/about"
-          }
-        }
-      }
-    }
-  }
-}
-```
+* **Chrome and Edge on Windows**: use the Group Policy templates or the deployment script in [Domain Deployment](../deployment/chrome-edge-deployment-instructions/windows/domain-deployment.md). Both write the settings to the registry under the extension's `policy\customBranding` key.
+* **Chrome and Edge on macOS**: see [macOS](../deployment/chrome-edge-deployment-instructions/macos.md).
+* **Firefox**: add the `customBranding` object under `3rdparty.Extensions.check@cyberdrain.com` in `policies.json`, as shown in [Firefox Deployment](../deployment/firefox-deployment.md).
+
+## Troubleshooting
+
+<details>
+
+<summary>My logo does not show</summary>
+
+Open the logo address in a new browser tab. If it does not load there, or asks you to sign in, Check cannot load it either and shows the Check logo instead. Make sure the address starts with `https://` and points straight at a PNG, JPG, or SVG image.
+
+</details>
+
+<details>
+
+<summary>My branding changes do not appear</summary>
+
+Click **Save Settings**, then close and reopen the popup or reload the page. If the Branding section is missing from the options page, your organisation sets branding through policy and only your IT department can change it.
+
+</details>
+
+<details>
+
+<summary>Branding set by policy does not appear</summary>
+
+Check that the policy reached the device: open `chrome://policy` or `edge://policy` and look for the Check extension's settings, or `about:policies` in Firefox. Then restart the browser.
+
+</details>
+
+{% hint style="warning" %}
+When your organisation manages Check through policy, the **General**, **Detection Rules** and **Branding** sections are hidden, and the page header shows **Managed by Policy**. Your IT department sets these options for you.
+{% endhint %}

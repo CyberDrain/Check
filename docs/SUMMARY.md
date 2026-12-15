@@ -36,6 +36,7 @@
 ## Advanced
 
 - [Creating Detection Rules](advanced/creating-detection-rules.md)
+- [Webhook System](webhooks.md)
 
 ## Troubleshooting
 
