@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Get the next attempt number
         id: getNextAttemptNumber
-        uses: cardinalby/js-eval-action@b34865f1d9cfdf35356013627474857cfe0d5091
+        uses: cardinalby/js-eval-action@e905fd3681d757e992c976f61c2784dcb4060e13
         env:
           attemptNumber: ${{ github.event.inputs.attemptNumber }}
           maxAttempts: ${{ github.event.inputs.maxAttempts }}
@@ -38,9 +38,9 @@ jobs:
               return attempt < max ? attempt + 1 : '';
             }
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: cardinalby/export-env-action@66657b34899a2d695434ed060d9f2215db9b4035
+      - uses: cardinalby/export-env-action@4f48c4676cf6ed6f46e30899ee987ce695da7c80
         with:
           envFile: './.github/workflows/constants.env'
           expand: true
@@ -53,7 +53,7 @@ jobs:
 
       - name: Fetch Google API access token
         id: fetchAccessToken
-        uses: cardinalby/google-api-fetch-token-action@24c99245e2a2494cc4c4b1037203d319a184b15b
+        uses: cardinalby/google-api-fetch-token-action@f455422472a558d48d939e77a65cdcec38e707b5
         with:
           clientId: ${{ secrets.G_CLIENT_ID }}
           clientSecret: ${{ secrets.G_CLIENT_SECRET }}
@@ -62,7 +62,7 @@ jobs:
       - name: Upload to Google Web Store
         id: webStoreUpload
         continue-on-error: true
-        uses: cardinalby/webext-buildtools-chrome-webstore-upload-action@8db7a005529498d95d3e2e0166f6f4050d2b96a5
+        uses: cardinalby/webext-buildtools-chrome-webstore-upload-action@3d829e042b559c35f7fb71676cbaf6031892a313
         with:
           zipFilePath: ${{ env.ZIP_FILE_PATH }}
           extensionId: ${{ secrets.G_EXTENSION_ID }}
@@ -73,7 +73,7 @@ jobs:
       # Schedule a next attempt if store refused to accept new version because it
       # still has a previous one in review
       - name: Start the next attempt with the delay
-        uses: aurelien-baudet/workflow-dispatch@93e95b157d791ae7f42aef8f8a0d3d723eba1c31 # pin@v2
+        uses: aurelien-baudet/workflow-dispatch@3133c5d135c7dbe4be4f9793872b6ef331b53bc7 # pin@v4.0.0
         if: |
           steps.getNextAttemptNumber.outputs.result &&
           steps.webStoreUpload.outputs.inReviewError == 'true'
@@ -109,16 +109,16 @@ jobs:
     if: needs.publish-on-webstore.outputs.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: cardinalby/export-env-action@66657b34899a2d695434ed060d9f2215db9b4035
+      - uses: cardinalby/export-env-action@4f48c4676cf6ed6f46e30899ee987ce695da7c80
         with:
           envFile: './.github/workflows/constants.env'
           expand: true
 
       - name: Download published crx file
         id: gWebStoreDownloadCrx
-        uses: cardinalby/webext-buildtools-chrome-webstore-download-crx-action@7de7ffb52fac6255a343c5e982871eb23cbee253
+        uses: cardinalby/webext-buildtools-chrome-webstore-download-crx-action@7bf89c1a3f8ba56ff2f79e7ee05ef1de2a55f7a6
         with:
           extensionId: ${{ secrets.G_EXTENSION_ID }}
           crxFilePath: ${{ env.WEBSTORE_CRX_FILE_PATH }}
@@ -136,7 +136,7 @@ jobs:
 
       - name: Upload webstore crx file artifact to workflow
         if: '!needs.publish-on-webstore.outputs.releaseUploadUrl'
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ env.WEBSTORE_CRX_FILE_NAME }}
           path: ${{ env.WEBSTORE_CRX_FILE_PATH }}

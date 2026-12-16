@@ -9,16 +9,16 @@ jobs:
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: cardinalby/export-env-action@66657b34899a2d695434ed060d9f2215db9b4035
+      - uses: cardinalby/export-env-action@4f48c4676cf6ed6f46e30899ee987ce695da7c80
         with:
           envFile: './.github/workflows/constants.env'
           expand: true
 
       - name: Look for existing release
         id: getRelease
-        uses: cardinalby/git-get-release-action@cedef2faf69cb7c55b285bad07688d04430b7ada
+        uses: cardinalby/git-get-release-action@2ab178299eecb253f820dcf2cce11f62be1178f7
         continue-on-error: true
         with:
           tag: ${{ github.ref_name }}
@@ -33,7 +33,7 @@ jobs:
       - name: Create Release
         id: createRelease
         if: steps.getRelease.outcome != 'success'
-        uses: ncipollo/release-action@58ae73b360456532aafd58ee170c045abbeaee37 # pin@v1
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # pin@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           draft: 'true'
@@ -52,20 +52,20 @@ jobs:
       # Should trigger build-assets-on-release.yml
       - name: Publish release
         if: steps.getRelease.outcome != 'success'
-        uses: eregon/publish-release@c2c0552ef2dd8209aea2a95c940a156eb8f6e9c1 # pin@v1
+        uses: eregon/publish-release@01df127f5e9a3c26935118e22e738d95b59d10ce # pin@v1
         env:
           GITHUB_TOKEN: ${{ secrets.WORKFLOWS_TOKEN }}
         with:
           release_id: ${{ steps.createRelease.outputs.id }}
 
       - name: Publish on Chrome Webstore
-        uses: benc-uk/workflow-dispatch@4c044c1613fabbe5250deadc65452d54c4ad4fc7 # pin@v1
+        uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # pin@v1
         with:
           workflow: publish-on-chrome-web-store
           token: ${{ secrets.WORKFLOWS_TOKEN }}
 
       - name: Publish on Edge Add-ons
-        uses: benc-uk/workflow-dispatch@4c044c1613fabbe5250deadc65452d54c4ad4fc7 # pin@v1
+        uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # pin@v1
         with:
           workflow: publish-on-edge-add-ons
           token: ${{ secrets.WORKFLOWS_TOKEN }}
