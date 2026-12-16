@@ -58,7 +58,7 @@ class RogueAppsManager {
     this.rogueApps = new Map(); // clientId -> app data
     this.lastUpdate = 0;
     this.updateInterval = 12 * 60 * 60 * 1000; // Default: 12 hours
-    this.cacheKey = "rogue_apps_cache";
+    this.cacheKey = "malicious_apps_cache";
     this.initialized = false;
     this.config = null;
 
@@ -66,7 +66,7 @@ class RogueAppsManager {
     this.defaultConfig = {
       enabled: true,
       source_url:
-        "https://huntresslabs.github.io/rogueapps/rogueapps.json",
+        "https://raw.githubusercontent.com/CyberDrain/CIPP/refs/heads/main/backend/Config/MaliciousApps.json",
       cache_duration: 86400000, // 24 hours
       update_interval: 43200000, // 12 hours
       detection_action: "warn",
@@ -89,7 +89,6 @@ class RogueAppsManager {
       // Apply configuration
       this.sourceUrl = this.config.source_url;
       this.updateInterval = this.config.update_interval;
-      this.cacheKey = "rogue_apps_cache";
 
       logger.log("RogueAppsManager configuration loaded:", {
         enabled: this.config.enabled,
@@ -196,17 +195,17 @@ class RogueAppsManager {
 
   async updateRogueApps() {
     try {
-      logger.log("Fetching latest rogue apps from Huntress repository...");
+      logger.log("Fetching latest rogue apps from", this.sourceUrl);
       const response = await fetchWithTimeout(this.sourceUrl, 10000);
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
-      const apps = await response.json();
+      const apps = (await response.json())?.applications;
 
       if (!Array.isArray(apps)) {
-        throw new Error("Invalid response format: expected array");
+        throw new Error("Invalid response format: expected applications array");
       }
 
       // Update local cache
@@ -247,10 +246,11 @@ class RogueAppsManager {
     if (app) {
       return {
         isRogue: true,
-        appName: app.appDisplayName,
+        appName: app.name,
         description: app.description,
-        tags: app.tags || [],
-        risk: this.calculateRiskLevel(app),
+        tags: [...(app.categories || []), ...(app.tags || [])],
+        // Every listed app has been seen in attacks, so the rules' severity applies to all of them
+        risk: this.config?.severity || "high",
         references: app.references || [],
       };
     }
@@ -258,22 +258,6 @@ class RogueAppsManager {
     return { isRogue: false };
   }
 
-  calculateRiskLevel(app) {
-    // Calculate risk based on permissions and tags
-    const highRiskTags = ["BEC", "exfiltration", "phishing", "spam"];
-    const mediumRiskTags = ["email", "backup", "collection"];
-
-    if (app.tags && app.tags.some((tag) => highRiskTags.includes(tag))) {
-      return "high";
-    } else if (
-      app.tags &&
-      app.tags.some((tag) => mediumRiskTags.includes(tag))
-    ) {
-      return "medium";
-    }
-
-    return "low";
-  }
 
   async forceUpdate() {
     try {
