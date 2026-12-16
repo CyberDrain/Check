@@ -5,9 +5,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: cardinalby/export-env-action@66657b34899a2d695434ed060d9f2215db9b4035
+      - uses: cardinalby/export-env-action@4f48c4676cf6ed6f46e30899ee987ce695da7c80
         with:
           envFile: './.github/workflows/constants.env'
           expand: true
