@@ -50,7 +50,7 @@ Most payloads follow this structure. The `data` object differs by event type, as
   "type": "<event_type>",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "user": {
     "email": "user@contoso.com",
     "id": "profile-user-id",
@@ -95,7 +95,7 @@ High and critical detections that Check also reports to CIPP. Apart from device 
   "type": "detection_alert",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "data": {
     "url": "https[:]//phishing-site.example.com",
     "severity": "high",
@@ -128,7 +128,7 @@ Sent when a user clicks **Report False Positive** on the block page. The button 
   "type": "false_positive_report",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "user": {
     "email": "user@contoso.com",
     "id": "profile-user-id",
@@ -194,7 +194,7 @@ Sent each time Check blocks a page, including device code sign-in and ClickFix p
   "type": "page_blocked",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "data": {
     "url": "https[:]//malicious-site.example.com",
     "severity": "critical",
@@ -233,7 +233,7 @@ Sent when a Microsoft sign-in page is requesting access for a known malicious OA
   "type": "rogue_app_detected",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "data": {
     "url": "https[:]//login.microsoftonline.com/...",
     "severity": "critical",
@@ -272,7 +272,7 @@ Unlike the other event types, the `data` object carries the detection as Check f
   "type": "domain_squatting_detected",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "user": {
     "email": "user@contoso.com",
     "id": "profile-user-id",
@@ -326,7 +326,7 @@ Sent when Check flags a page as suspicious.
   "type": "threat_detected",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "data": {
     "url": "https://suspicious-site.example.com",
     "severity": "medium",
@@ -359,7 +359,7 @@ Sent when a user visits a genuine Microsoft sign-in page.
   "type": "validation_event",
   "timestamp": "2025-11-05T22:00:00.000Z",
   "source": "Check Extension",
-  "extensionVersion": "1.3.0",
+  "extensionVersion": "1.4.0",
   "data": {
     "url": "https://login.microsoftonline.com",
     "severity": "info",

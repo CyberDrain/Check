@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "lastUpdated": "2026-11-24T00:00:00Z",
+  "version": "1.4.0",
+  "lastUpdated": "2026-12-16T00:00:00Z",
   "description": "Phishing detection logic for identifying phishing attempts targeting Microsoft 365 login pages",
   "trusted_login_patterns": [
     "^https:\\/\\/login\\.microsoftonline\\.(com|us)$",
@@ -1999,7 +1999,7 @@
   "rogue_apps_detection": {
     "description": "Dynamic detection of known rogue OAuth applications",
     "enabled": true,
-    "source_url": "https://huntresslabs.github.io/rogueapps/rogueapps.json",
+    "source_url": "https://raw.githubusercontent.com/CyberDrain/CIPP/refs/heads/main/backend/Config/MaliciousApps.json",
     "cache_duration": 86400000,
     "update_interval": 43200000,
     "detection_action": "warn",
