@@ -176,7 +176,7 @@ class RogueAppsManager {
 
         cached.apps.forEach((app) => {
           if (app.appId) {
-            this.rogueApps.set(app.appId, app);
+            this.rogueApps.set(String(app.appId).toLowerCase(), app);
           }
         });
 
@@ -212,7 +212,7 @@ class RogueAppsManager {
       this.rogueApps.clear();
       apps.forEach((app) => {
         if (app.appId) {
-          this.rogueApps.set(app.appId, app);
+          this.rogueApps.set(String(app.appId).toLowerCase(), app);
         }
       });
 
@@ -242,7 +242,7 @@ class RogueAppsManager {
       return null;
     }
 
-    const app = this.rogueApps.get(clientId);
+    const app = this.rogueApps.get(String(clientId).toLowerCase());
     if (app) {
       return {
         isRogue: true,
