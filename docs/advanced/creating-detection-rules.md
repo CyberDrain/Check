@@ -478,7 +478,7 @@ Despite their names, `action_must_not_contain` and `form_action_must_not_contain
 
 Check detects known rogue OAuth applications that try to gain access to Microsoft 365 accounts. This feature:
 
-* Downloads the latest list of rogue apps published by [Huntress Labs](https://github.com/huntresslabs/rogueapps)
+* Downloads the latest list of malicious apps maintained by CyberDrain in [CIPP](https://github.com/CyberDrain/CIPP/blob/main/backend/Config/MaliciousApps.json)
 * Updates every 12 hours by default
 * Warns users when they meet a known malicious OAuth application
 * Keeps a local copy for offline protection
@@ -489,7 +489,7 @@ Rogue apps detection is configured in the `rogue_apps_detection` section of the 
 "rogue_apps_detection": {
   "description": "Dynamic detection of known rogue OAuth applications",
   "enabled": true,
-  "source_url": "https://huntresslabs.github.io/rogueapps/rogueapps.json",
+  "source_url": "https://raw.githubusercontent.com/CyberDrain/CIPP/refs/heads/main/backend/Config/MaliciousApps.json",
   "cache_duration": 86400000,
   "update_interval": 43200000,
   "detection_action": "warn",
@@ -500,7 +500,7 @@ Rogue apps detection is configured in the `rogue_apps_detection` section of the 
 }
 ```
 
-`cache_duration` and `update_interval` are in milliseconds: 24 hours and 12 hours respectively.
+`cache_duration` and `update_interval` are in milliseconds: 24 hours and 12 hours respectively. A custom `source_url` must return the same format: a JSON object whose `applications` array holds entries with `appId`, `name`, `description`, `categories`, `tags` and `references`.
 
 ## Domain Squatting
 
