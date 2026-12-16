@@ -20,6 +20,10 @@ Blocks the Microsoft device code sign-in page (microsoft.com/devicelogin). Attac
 
 Blocks pages that copy a command to the clipboard and tell you to paste it into the Run dialog, File Explorer, or a terminal (ClickFix or fake CAPTCHA attacks). The copied command is replaced with a harmless warning. This is on by default. Leave it on. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md).
 
+### Force Main Thread Phishing Processing
+
+A troubleshooting setting. When it is on, Check runs its phishing scan of each page directly in the page instead of in the background, so the timings and logs it records are more accurate, but scanning may be slower. This is off by default. Leave it off unless you are investigating a detection problem, and turn it off again when you are done. It is not one of the settings your organisation can set through policy.
+
 ### Enable CIPP Reporting
 
 Sends high and critical detections from Check to your CIPP server, so you can alert and report on what is happening on your endpoints. This is off by default. When you turn it on, fill in **CIPP Server URL** and **Tenant ID/Domain** below. You can follow reporting activity in [Activity Logs](activity-logs.md).
