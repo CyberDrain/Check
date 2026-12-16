@@ -65,6 +65,10 @@ create_extension_preferences() {
     <true/>
     <key>enablePageBlocking</key>
     <true/>
+    <key>blockDeviceCodeFlow</key>
+    <true/>
+    <key>blockClickFix</key>
+    <true/>
     <key>enableCippReporting</key>
     <false/>
     <key>cippServerUrl</key>

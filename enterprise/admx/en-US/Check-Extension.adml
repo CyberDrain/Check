@@ -87,6 +87,22 @@
                 When enabled (default): Suspicious and phishing pages are blocked with a warning screen.
                 When disabled: Pages are only flagged but not blocked (warning mode only).
             </string>
+            <!-- Block Device Code Sign-in -->
+            <string id="CheckBlockDeviceCodeFlow">Block device code sign-in</string>
+            <string id="CheckBlockDeviceCodeFlow_Explain">
+                Block the Microsoft device code sign-in page (microsoft.com/devicelogin). Attackers send users to it with a code they generated, which signs the attacker in as the user. Turn off only if your users sign in to devices or tools with device codes.
+                
+                When enabled (default): Check blocks these pages with a warning screen.
+                When disabled: These pages are not blocked.
+            </string>
+            <!-- Block ClickFix Attacks -->
+            <string id="CheckBlockClickFix">Block ClickFix attacks</string>
+            <string id="CheckBlockClickFix_Explain">
+                Block pages that copy a command to the clipboard and tell the user to paste it into the Run dialog, File Explorer or a terminal (ClickFix / fake CAPTCHA attacks). The copied command is replaced with a harmless warning.
+                
+                When enabled (default): Check blocks these pages with a warning screen.
+                When disabled: These pages are not blocked.
+            </string>
             <!-- CIPP Reporting -->
             <string id="CheckCippReporting">Enable CIPP reporting</string>
             <string id="CheckCippReporting_Explain">
@@ -342,6 +358,22 @@
                 
                 When enabled (default): Suspicious and phishing pages are blocked with a warning screen.
                 When disabled: Pages are only flagged but not blocked (warning mode only).
+            </string>
+            <!-- Block Device Code Sign-in - Chrome -->
+            <string id="CheckBlockDeviceCodeFlowChrome">Block device code sign-in (Chrome)</string>
+            <string id="CheckBlockDeviceCodeFlowChrome_Explain">
+                Block the Microsoft device code sign-in page (microsoft.com/devicelogin). Attackers send users to it with a code they generated, which signs the attacker in as the user. Turn off only if your users sign in to devices or tools with device codes.
+                
+                When enabled (default): Check blocks these pages in Google Chrome with a warning screen.
+                When disabled: These pages are not blocked.
+            </string>
+            <!-- Block ClickFix Attacks - Chrome -->
+            <string id="CheckBlockClickFixChrome">Block ClickFix attacks (Chrome)</string>
+            <string id="CheckBlockClickFixChrome_Explain">
+                Block pages that copy a command to the clipboard and tell the user to paste it into the Run dialog, File Explorer or a terminal (ClickFix / fake CAPTCHA attacks). The copied command is replaced with a harmless warning.
+                
+                When enabled (default): Check blocks these pages in Google Chrome with a warning screen.
+                When disabled: These pages are not blocked.
             </string>
             <!-- CIPP Reporting - Chrome -->
             <string id="CheckCippReportingChrome">Enable CIPP reporting (Chrome)</string>

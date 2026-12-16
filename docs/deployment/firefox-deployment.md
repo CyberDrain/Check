@@ -9,7 +9,7 @@ This guide covers deploying Check to Firefox across different platforms using en
 
 ## Overview
 
-Firefox supports centralized extension management through the `policies.json` file. This method works across Windows, macOS, and Linux, making it ideal for enterprise deployments.
+Firefox supports centralised extension management through the `policies.json` file. This method works across Windows, macOS, and Linux, making it ideal for enterprise deployments.
 
 ## Extension ID
 
@@ -28,7 +28,7 @@ The Check extension for Firefox uses the ID: **`check@cyberdrain.com`**
 
 Before deploying Check to Firefox:
 
-1. **Firefox 109 or later** installed on target systems
+1. **Firefox 142 or later** installed on target systems
 2. **Administrator/root access** for system-wide deployment
 3. **Signed extension package** (`.xpi` file) for production deployment
 4. **Template `policies.json`** from `enterprise/firefox/policies.json` in the repository
@@ -95,19 +95,28 @@ Create or modify `policies.json` based on the template in `enterprise/firefox/po
         "check@cyberdrain.com": {
           "showNotifications": true,
           "enableValidPageBadge": true,
+          "validPageBadgeTimeout": 5,
           "enablePageBlocking": true,
+          "blockDeviceCodeFlow": true,
+          "blockClickFix": true,
           "enableCippReporting": false,
           "cippServerUrl": "",
           "cippTenantId": "",
           "customRulesUrl": "https://raw.githubusercontent.com/CyberDrain/Check/refs/heads/main/rules/detection-rules.json",
           "updateInterval": 24,
           "urlAllowlist": [],
+          "domainSquatting": {
+            "enabled": false,
+            "protectedDomains": []
+          },
           "enableDebugLogging": false,
           "customBranding": {
             "companyName": "Your Company Name",
-            "companyURL": "https://yourcompany.com",
             "productName": "Security Extension",
             "supportEmail": "support@yourcompany.com",
+            "supportUrl": "https://support.yourcompany.com",
+            "privacyPolicyUrl": "https://yourcompany.com/privacy",
+            "aboutUrl": "https://yourcompany.com/about",
             "primaryColor": "#F77F00",
             "logoUrl": "https://yourcompany.com/logo.png"
           },
@@ -149,7 +158,7 @@ Create or modify `policies.json` based on the template in `enterprise/firefox/po
 
 **Group Policy Deployment:**
 
-Firefox also supports Windows GPO. For organizations using Active Directory:
+Firefox also supports Windows GPO. For organisations using Active Directory:
 
 1. Download Firefox ADMX templates from Mozilla
 2. Import into Group Policy Management
@@ -314,7 +323,10 @@ All Check configuration options are available through the `3rdparty.Extensions` 
 {
   "showNotifications": true,           // Display detection notifications
   "enableValidPageBadge": true,        // Show badge on legitimate sites
+  "validPageBadgeTimeout": 5,          // Seconds before the badge closes; 0 keeps it open
   "enablePageBlocking": true,          // Block confirmed phishing sites
+  "blockDeviceCodeFlow": true,         // Block the device code sign-in page
+  "blockClickFix": true,               // Block ClickFix / fake CAPTCHA pages
   "enableDebugLogging": false          // Enable debug logging
 }
 ```
@@ -349,11 +361,31 @@ All Check configuration options are available through the `3rdparty.Extensions` 
     "companyName": "Your Company",
     "productName": "Security Extension",
     "supportEmail": "support@yourcompany.com",
+    "supportUrl": "https://support.yourcompany.com",
+    "privacyPolicyUrl": "https://yourcompany.com/privacy",
+    "aboutUrl": "https://yourcompany.com/about",
     "primaryColor": "#F77F00",
     "logoUrl": "https://yourcompany.com/logo.png"
   }
 }
 ```
+
+### Domain Squatting
+
+Turn on detection of lookalike domains and list the domains to protect:
+
+```json
+{
+  "domainSquatting": {
+    "enabled": true,
+    "protectedDomains": [
+      "yourcompany.com"
+    ]
+  }
+}
+```
+
+When `protectedDomains` is empty, Check protects the domains in the URL allowlist instead. For the detection methods, sensitivity, and the other `domainSquatting` keys, see [Domain Squatting Detection](../features/domain-squatting-detection.md).
 
 ### Generic Webhook
 
@@ -382,10 +414,48 @@ Configure a webhook to receive detection events:
 * `rogue_app_detected` - OAuth rogue application detection
 * `threat_detected` - General threat detection events
 * `validation_event` - Legitimate page validation events
+* `domain_squatting_detected` - Lookalike domain detections
 
 For webhook payload schema and implementation details, see the [Webhook Documentation](../webhooks.md).
 
-For all available options, see `config/managed_schema.json` in the repository.
+### Policy Keys
+
+Every key below goes inside `3rdparty.Extensions.check@cyberdrain.com`. Nested keys are shown as dotted paths: `customBranding.primaryColor` is `primaryColor` inside the `customBranding` object.
+
+| Key | Type | Default | What it sets |
+| --- | --- | --- | --- |
+| `showNotifications` | Boolean | `true` | Shows security notifications and warnings. |
+| `enableValidPageBadge` | Boolean | `true` | Shows a badge on legitimate Microsoft sign-in pages. |
+| `validPageBadgeTimeout` | Integer, `0` to `300` | `5` | Seconds before the valid page badge closes itself. `0` keeps it on screen until the user closes it. |
+| `enablePageBlocking` | Boolean | `true` | Blocks pages detected as phishing. |
+| `blockDeviceCodeFlow` | Boolean | `true` | Blocks the Microsoft device code sign-in page. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md). |
+| `blockClickFix` | Boolean | `true` | Blocks ClickFix and fake CAPTCHA pages. See [Device Code and ClickFix Protection](../features/device-code-and-clickfix-protection.md). |
+| `enableCippReporting` | Boolean | `false` | Sends detections to your CIPP server. |
+| `cippServerUrl` | URL | Empty | Base URL of your CIPP server. |
+| `cippTenantId` | String | Empty | Tenant ID or domain included with CIPP alerts. |
+| `customRulesUrl` | URL | Empty | URL to download detection rules from. |
+| `updateInterval` | Integer, `1` to `168` | `24` | Hours between detection rule updates. |
+| `urlAllowlist` | Array of strings | Empty | URL patterns with `*` wildcards, or regular expressions, that Check never flags. |
+| `enableDebugLogging` | Boolean | `false` | Turns on debug logging for troubleshooting. |
+| `customBranding.companyName` | String | Empty | Company name shown in the extension. |
+| `customBranding.productName` | String | Empty | Name shown for the extension. |
+| `customBranding.supportEmail` | Email | Empty | Support email address shown to users. |
+| `customBranding.supportUrl` | URL | Empty | Page the popup's **Support** link opens. |
+| `customBranding.privacyPolicyUrl` | URL | Empty | Page the popup's **Privacy** link opens. |
+| `customBranding.aboutUrl` | URL | Empty | Page the popup's **About** link opens. |
+| `customBranding.primaryColor` | Hex colour | `#F77F00` | Primary theme colour. |
+| `customBranding.logoUrl` | URL | Empty | URL of your company logo. |
+| `genericWebhook.enabled` | Boolean | `false` | Turns on the generic webhook. |
+| `genericWebhook.url` | URL | Empty | URL the webhook sends events to. |
+| `genericWebhook.events` | Array of strings | Empty | Event types to send. See the list above. |
+| `domainSquatting.enabled` | Boolean | `false` | Turns on domain squatting detection. |
+| `domainSquatting.protectedDomains` | Array of strings | Empty | Domains to protect from lookalikes. When set, replaces the domains taken from the URL allowlist. |
+| `domainSquatting.deviationThreshold` | Integer, `1` to `5` | `2` | Maximum number of character differences that counts as a lookalike. Lower values are stricter. |
+| `domainSquatting.algorithms.levenshtein`, `domainSquatting.algorithms.homoglyph`, `domainSquatting.algorithms.typosquat`, `domainSquatting.algorithms.combosquat` | Boolean | `true` | Turns each detection method on or off. |
+| `domainSquatting.Action` | `block`, `warn`, or `log` | `block` | What Check does when it detects a lookalike domain. |
+| `domainSquatting.logDetections` | Boolean | `true` | Records domain squatting detections in the activity log. |
+
+For what each `domainSquatting` setting does, see [Domain Squatting Detection](../features/domain-squatting-detection.md). The full schema is `config/managed_schema.json` in the repository.
 
 ## Verification
 
@@ -451,7 +521,7 @@ To force an immediate update:
 1. **Unsigned extension**: Production deployments require a signed `.xpi` file
 2. **Unreachable URL**: Verify that the `install_url` is accessible
 3. **Network restrictions**: Check firewall/proxy settings
-4. **Firefox version**: Ensure Firefox 109+
+4. **Firefox version**: Ensure Firefox 142 or later
 
 ### Configuration Not Working
 
@@ -495,7 +565,7 @@ Removing the entire policies file will remove all managed extensions and policie
 
 ## Best Practices
 
-1. **Test First**: Deploy to a pilot group before organization-wide rollout
+1. **Test First**: Deploy to a pilot group before rolling out across the organisation
 2. **Version Control**: Keep policies.json in version control
 3. **Monitor Logs**: Check Firefox logs during initial deployment
 4. **Document Changes**: Record configuration changes and reasons

@@ -151,6 +151,8 @@ All settings are based on the managed schema and include:
 - **`enableValidPageBadge`** - Show validation badge on legitimate pages (default: true)
 - **`validPageBadgeTimeout`** - Auto-dismiss timeout for valid page badge in seconds (default: 5, set to 0 for no timeout)
 - **`enablePageBlocking`** - Enable blocking of malicious pages (default: true)
+- **`blockDeviceCodeFlow`** - Block the Microsoft device code sign-in page (microsoft.com/devicelogin) (default: true)
+- **`blockClickFix`** - Block ClickFix / fake CAPTCHA pages that tell users to paste a copied command (default: true)
 - **`enableCippReporting`** - Enable CIPP server reporting (default: false)
 - **`enableDebugLogging`** - Enable debug logging (default: false)
 

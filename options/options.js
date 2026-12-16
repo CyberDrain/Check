@@ -935,6 +935,10 @@ class CheckOptions {
       this.elements.enablePageBlocking.checked =
         this.config?.enablePageBlocking !== false;
     }
+    this.elements.blockDeviceCodeFlow = document.getElementById("blockDeviceCodeFlow");
+    this.elements.blockClickFix = document.getElementById("blockClickFix");
+    this.elements.blockDeviceCodeFlow.checked = this.config?.blockDeviceCodeFlow !== false;
+    this.elements.blockClickFix.checked = this.config?.blockClickFix !== false;
     if (this.elements.enableCippReporting) {
       this.elements.enableCippReporting.checked =
         this.config?.enableCippReporting || false;
@@ -1209,6 +1213,8 @@ class CheckOptions {
       const formData = {
       // Extension settings
       enablePageBlocking: this.elements.enablePageBlocking?.checked !== false,
+      blockDeviceCodeFlow: this.elements.blockDeviceCodeFlow?.checked !== false,
+      blockClickFix: this.elements.blockClickFix?.checked !== false,
       enableCippReporting: this.elements.enableCippReporting?.checked || false,
       cippServerUrl: this.elements.cippServerUrl?.value || "",
       cippTenantId: this.elements.cippTenantId?.value || "",
@@ -2668,6 +2674,8 @@ class CheckOptions {
       showNotifications: this.elements.showNotifications,
       enableValidPageBadge: this.elements.enableValidPageBadge,
       enablePageBlocking: this.elements.enablePageBlocking,
+      blockDeviceCodeFlow: this.elements.blockDeviceCodeFlow,
+      blockClickFix: this.elements.blockClickFix,
       enableCippReporting: this.elements.enableCippReporting,
       cippServerUrl: this.elements.cippServerUrl,
       cippTenantId: this.elements.cippTenantId,
@@ -2744,6 +2752,8 @@ class CheckOptions {
       this.elements.showNotifications,
       this.elements.enableValidPageBadge,
       this.elements.enablePageBlocking,
+      this.elements.blockDeviceCodeFlow,
+      this.elements.blockClickFix,
       this.elements.enableCippReporting,
       this.elements.cippServerUrl,
       this.elements.cippTenantId,

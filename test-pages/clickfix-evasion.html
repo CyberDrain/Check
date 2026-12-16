@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ClickFix evasion tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; }
+    #go { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+    #cases a { display: inline-block; margin: 2px 6px 2px 0; }
+    .note { color: #a00; font-size: 13px; }
+    .lure-before::before { content: attr(data-lure); }
+  </style>
+</head>
+<body>
+  <p class="note">Check test page. Every copied command only prints a message if run. Pick a case, then press the button.</p>
+  <h1 id="case-name"></h1>
+  <div id="stage"></div>
+  <button id="go">I'm not a robot</button>
+  <h2>Cases</h2>
+  <div id="cases"></div>
+  <script src="clickfix-evasion.js"></script>
+</body>
+</html>

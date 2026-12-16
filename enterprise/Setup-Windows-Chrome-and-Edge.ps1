@@ -121,6 +121,8 @@ do {
     }
 } while ($cfg_validPageBadgeTimeout -notmatch '^0*(?:[0-9]{1,2}|[12][0-9]{2}|300)$')
 $cfg_enablePageBlocking = Read-Setting -Name "enablePageBlocking" -Description "Enable page blocking (0 = Disabled, 1 = Enabled)" -Default "1" -Type "bool"
+$cfg_blockDeviceCodeFlow = Read-Setting -Name "blockDeviceCodeFlow" -Description "Block device code sign-in page (0 = Disabled, 1 = Enabled)" -Default "1" -Type "bool"
+$cfg_blockClickFix = Read-Setting -Name "blockClickFix" -Description "Block ClickFix attacks (0 = Disabled, 1 = Enabled)" -Default "1" -Type "bool"
 $cfg_forceToolbarPin = Read-Setting -Name "forceToolbarPin" -Description "Force pin extension to toolbar (0 = Not pinned, 1 = Force pinned)" -Default "1" -Type "bool"
 $cfg_updateInterval = Read-Setting -Name "updateInterval" -Description "Update interval in hours (1-168)" -Default "24" -Type "int"
 $cfg_enableDebugLogging = Read-Setting -Name "enableDebugLogging" -Description "Enable debug logging (0 = Disabled, 1 = Enabled)" -Default "0" -Type "bool"
@@ -229,6 +231,8 @@ $replacements = @(
     @{ Pattern = '$enableValidPageBadge = 0 #';      Value = "`$enableValidPageBadge = $cfg_enableValidPageBadge #" }
     @{ Pattern = '$validPageBadgeTimeout = 5 #';     Value = "`$validPageBadgeTimeout = $cfg_validPageBadgeTimeout #" }
     @{ Pattern = '$enablePageBlocking = 1 #';        Value = "`$enablePageBlocking = $cfg_enablePageBlocking #" }
+    @{ Pattern = '$blockDeviceCodeFlow = 1 #';       Value = "`$blockDeviceCodeFlow = $cfg_blockDeviceCodeFlow #" }
+    @{ Pattern = '$blockClickFix = 1 #';             Value = "`$blockClickFix = $cfg_blockClickFix #" }
     @{ Pattern = '$forceToolbarPin = 1 #';           Value = "`$forceToolbarPin = $cfg_forceToolbarPin #" }
     @{ Pattern = '$enableCippReporting = 0 #';       Value = "`$enableCippReporting = $cfg_enableCippReporting #" }
     @{ Pattern = '$cippServerUrl = "" #';            Value = "`$cippServerUrl = $(Format-SingleQuoted $cfg_cippServerUrl) #" }

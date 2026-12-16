@@ -5,7 +5,7 @@ noIndex: true
 
 # Firefox Support
 
-Check fully supports Firefox 109+ with all the same phishing protection features available in Chrome and Edge. This page covers installation, deployment, and Firefox-specific considerations.
+Check fully supports Firefox 142 or later with all the same phishing protection features available in Chrome and Edge. This page covers installation, deployment, and Firefox-specific considerations.
 
 ## Quick Start
 
@@ -46,6 +46,7 @@ The Firefox version of Check includes several technical differences from the Chr
 * **Options Page**: Uses `options_ui` instead of `options_page`
 * **Browser Settings**: Includes `browser_specific_settings` with Gecko ID `check@cyberdrain.com`
 * **Permissions**: Excludes `identity.email` permission (not needed in Firefox)
+* **Data Collection**: Declares that the extension collects no data, through `data_collection_permissions` set to `none`
 
 ### Cross-Browser Compatibility
 
@@ -59,7 +60,7 @@ Check uses a browser polyfill (`scripts/browser-polyfill.js`) to handle API diff
 
 ### Prerequisites
 
-* Firefox 109 or later
+* Firefox 142 or later
 * Administrator access for system-wide deployment
 * Extension signed by Mozilla (for permanent installation)
 
@@ -111,18 +112,28 @@ Firefox uses the `3rdparty` section in `policies.json` to configure extension se
         "check@cyberdrain.com": {
           "showNotifications": true,
           "enableValidPageBadge": true,
+          "validPageBadgeTimeout": 5,
           "enablePageBlocking": true,
+          "blockDeviceCodeFlow": true,
+          "blockClickFix": true,
           "enableCippReporting": false,
           "cippServerUrl": "",
           "cippTenantId": "",
           "customRulesUrl": "https://raw.githubusercontent.com/CyberDrain/Check/refs/heads/main/rules/detection-rules.json",
           "updateInterval": 24,
           "urlAllowlist": [],
+          "domainSquatting": {
+            "enabled": false,
+            "protectedDomains": []
+          },
           "enableDebugLogging": false,
           "customBranding": {
             "companyName": "",
             "productName": "",
             "supportEmail": "",
+            "supportUrl": "",
+            "privacyPolicyUrl": "",
+            "aboutUrl": "",
             "primaryColor": "#F77F00",
             "logoUrl": ""
           },
@@ -142,7 +153,42 @@ Firefox uses the `3rdparty` section in `policies.json` to configure extension se
 }
 ```
 
-See the full configuration schema in `config/managed_schema.json` for all available settings.
+Every key below goes inside `3rdparty.Extensions.check@cyberdrain.com`. Nested keys are shown as dotted paths: `customBranding.primaryColor` is `primaryColor` inside the `customBranding` object.
+
+| Key | Type | Default | What it sets |
+| --- | --- | --- | --- |
+| `showNotifications` | Boolean | `true` | Shows security notifications and warnings. |
+| `enableValidPageBadge` | Boolean | `true` | Shows a badge on legitimate Microsoft sign-in pages. |
+| `validPageBadgeTimeout` | Integer, `0` to `300` | `5` | Seconds before the valid page badge closes itself. `0` keeps it on screen until the user closes it. |
+| `enablePageBlocking` | Boolean | `true` | Blocks pages detected as phishing. |
+| `blockDeviceCodeFlow` | Boolean | `true` | Blocks the Microsoft device code sign-in page. See [Device Code and ClickFix Protection](features/device-code-and-clickfix-protection.md). |
+| `blockClickFix` | Boolean | `true` | Blocks ClickFix and fake CAPTCHA pages. See [Device Code and ClickFix Protection](features/device-code-and-clickfix-protection.md). |
+| `enableCippReporting` | Boolean | `false` | Sends detections to your CIPP server. |
+| `cippServerUrl` | URL | Empty | Base URL of your CIPP server. |
+| `cippTenantId` | String | Empty | Tenant ID or domain included with CIPP alerts. |
+| `customRulesUrl` | URL | Empty | URL to download detection rules from. |
+| `updateInterval` | Integer, `1` to `168` | `24` | Hours between detection rule updates. |
+| `urlAllowlist` | Array of strings | Empty | URL patterns with `*` wildcards, or regular expressions, that Check never flags. |
+| `enableDebugLogging` | Boolean | `false` | Turns on debug logging for troubleshooting. |
+| `customBranding.companyName` | String | Empty | Company name shown in the extension. |
+| `customBranding.productName` | String | Empty | Name shown for the extension. |
+| `customBranding.supportEmail` | Email | Empty | Support email address shown to users. |
+| `customBranding.supportUrl` | URL | Empty | Page the popup's **Support** link opens. |
+| `customBranding.privacyPolicyUrl` | URL | Empty | Page the popup's **Privacy** link opens. |
+| `customBranding.aboutUrl` | URL | Empty | Page the popup's **About** link opens. |
+| `customBranding.primaryColor` | Hex colour | `#F77F00` | Primary theme colour. |
+| `customBranding.logoUrl` | URL | Empty | URL of your company logo. |
+| `genericWebhook.enabled` | Boolean | `false` | Turns on the generic webhook. |
+| `genericWebhook.url` | URL | Empty | URL the webhook sends events to. |
+| `genericWebhook.events` | Array of strings | Empty | Event types to send: `detection_alert`, `false_positive_report`, `page_blocked`, `rogue_app_detected`, `threat_detected`, `validation_event`, and `domain_squatting_detected`. |
+| `domainSquatting.enabled` | Boolean | `false` | Turns on domain squatting detection. |
+| `domainSquatting.protectedDomains` | Array of strings | Empty | Domains to protect from lookalikes. When set, replaces the domains taken from the URL allowlist. |
+| `domainSquatting.deviationThreshold` | Integer, `1` to `5` | `2` | Maximum number of character differences that counts as a lookalike. Lower values are stricter. |
+| `domainSquatting.algorithms.levenshtein`, `domainSquatting.algorithms.homoglyph`, `domainSquatting.algorithms.typosquat`, `domainSquatting.algorithms.combosquat` | Boolean | `true` | Turns each detection method on or off. |
+| `domainSquatting.Action` | `block`, `warn`, or `log` | `block` | What Check does when it detects a lookalike domain. |
+| `domainSquatting.logDetections` | Boolean | `true` | Records domain squatting detections in the activity log. |
+
+For what each `domainSquatting` setting does, see [Domain Squatting Detection](features/domain-squatting-detection.md). The full schema is `config/managed_schema.json` in the repository.
 
 For webhook configuration and payload details, see the [Webhook Documentation](webhooks.md).
 
@@ -239,7 +285,7 @@ When contributing or making changes, always test in both Chrome/Edge and Firefox
     npm run build:firefox
     # Load in Firefox
     ```
-3. Verify consistent behavior across browsers
+3. Verify consistent behaviour across browsers
 4. Check for Firefox-specific console errors or warnings
 
 ## Troubleshooting
@@ -251,7 +297,7 @@ When contributing or making changes, always test in both Chrome/Edge and Firefox
 **Solutions**:
 
 * Ensure you ran `npm run build:firefox` before loading
-* Check that Firefox version is 109 or later
+* Check that the Firefox version is 142 or later
 * Look for errors in Browser Console (Ctrl+Shift+J)
 * Verify manifest.json has Firefox-specific structure
 
@@ -283,7 +329,7 @@ When contributing or making changes, always test in both Chrome/Edge and Firefox
 
 **Solutions**:
 
-* Temporary add-ons are removed on restart—this is expected
+* Temporary add-ons are removed on restart. This is expected
 * For permanent installation, use enterprise deployment with a signed `.xpi` file
 * Alternatively, sign the extension through Mozilla's process
 
@@ -313,7 +359,7 @@ For Firefox-specific issues:
 
 * Check the [Common Issues](troubleshooting/common-issues.md) guide
 * Review Firefox Browser Console for errors
-* Verify you're using Firefox 109 or later
+* Verify you're using Firefox 142 or later
 * Ensure the extension was built for Firefox using `npm run build:firefox`
 
 For general extension support, see the main [README](../) and [CONTRIBUTING](../CONTRIBUTING.md) guides.

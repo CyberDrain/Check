@@ -25,6 +25,8 @@ $showNotifications = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; Thi
 $enableValidPageBadge = 0 # 0 = Unchecked, 1 = Checked (Enabled); default is 0; This will set the "Show Valid Page Badge" option in the extension settings.
 $validPageBadgeTimeout = 5 # Seconds before the valid page badge hides; default is 5; 0 keeps it visible until dismissed. Range: 0-300.
 $enablePageBlocking = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; This will set the "Enable Page Blocking" option in the extension settings.
+$blockDeviceCodeFlow = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; This will set the "Block Device Code Sign-in" option in the extension settings.
+$blockClickFix = 1 # 0 = Unchecked, 1 = Checked (Enabled); default is 1; This will set the "Block ClickFix Attacks" option in the extension settings.
 $forceToolbarPin = 1 # 0 = Not pinned, 1 = Force pinned to toolbar; default is 1
 $enableCippReporting = 0 # 0 = Unchecked, 1 = Checked (Enabled); default is 0; This will set the "Enable CIPP Reporting" option in the extension settings.
 $cippServerUrl = "" # This will set the "CIPP Server URL" option in the extension settings; default is blank; if you set $enableCippReporting to 1, you must set this to a valid URL including the protocol (e.g., https://cipp.cyberdrain.com). Can be vanity URL or the default azurestaticapps.net domain.
@@ -148,6 +150,8 @@ foreach ($browser in $browsers) {
     if (!(Test-RegValueWithDetails $browser.Name $policyKey 'enableValidPageBadge' $enableValidPageBadge)) { exit 1 }
     if (!(Test-RegValueWithDetails $browser.Name $policyKey 'validPageBadgeTimeout' $validPageBadgeTimeout)) { exit 1 }
     if (!(Test-RegValueWithDetails $browser.Name $policyKey 'enablePageBlocking' $enablePageBlocking)) { exit 1 }
+    if (!(Test-RegValueWithDetails $browser.Name $policyKey 'blockDeviceCodeFlow' $blockDeviceCodeFlow)) { exit 1 }
+    if (!(Test-RegValueWithDetails $browser.Name $policyKey 'blockClickFix' $blockClickFix)) { exit 1 }
     if (!(Test-RegValueWithDetails $browser.Name $policyKey 'enableCippReporting' $enableCippReporting)) { exit 1 }
     if (!(Test-RegValueWithDetails $browser.Name $policyKey 'updateInterval' $updateInterval)) { exit 1 }
     if (!(Test-RegValueWithDetails $browser.Name $policyKey 'enableDebugLogging' $enableDebugLogging)) { exit 1 }

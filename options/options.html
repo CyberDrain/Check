@@ -93,6 +93,24 @@
 
                         <div class="setting-item">
                             <label class="setting-label">
+                                <input type="checkbox" id="blockDeviceCodeFlow" class="setting-checkbox">
+                                <span class="checkbox-custom"></span>
+                                Block Device Code Sign-in
+                            </label>
+                            <p class="setting-description">Block the Microsoft device code sign-in page (microsoft.com/devicelogin), which attackers use to sign in as the user with a code they generated</p>
+                        </div>
+
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="blockClickFix" class="setting-checkbox">
+                                <span class="checkbox-custom"></span>
+                                Block ClickFix Attacks
+                            </label>
+                            <p class="setting-description">Block pages that copy a command and tell you to paste it into the Run dialog, File Explorer or a terminal, and replace the copied command with a warning</p>
+                        </div>
+
+                        <div class="setting-item">
+                            <label class="setting-label">
                                 <input type="checkbox" id="forceMainThreadPhishingProcessing" class="setting-checkbox">
                                 <span class="checkbox-custom"></span>
                                 Force Main Thread Phishing Processing
