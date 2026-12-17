@@ -500,7 +500,7 @@ Rogue apps detection is configured in the `rogue_apps_detection` section of the 
 }
 ```
 
-`cache_duration` and `update_interval` are in milliseconds: 24 hours and 12 hours respectively. A custom `source_url` must return the same format: a JSON object whose `applications` array holds entries with `appId`, `name`, `description`, `categories`, `tags` and `references`.
+`cache_duration` and `update_interval` are in milliseconds: 24 hours and 12 hours respectively. A custom `source_url` must return the same format: a JSON object whose `applications` array holds entries with `appId`, `name`, `description`, `categories`, `tags`, and `references`. Every app on the list is treated as having been seen in attacks, so `severity` sets the risk Check reports for all of them.
 
 ## Domain Squatting
 
