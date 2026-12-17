@@ -244,7 +244,7 @@ Sent when a Microsoft sign-in page is requesting access for a known malicious OA
     "appName": "Suspicious App",
     "appInfo": {
       "description": "Known malicious OAuth application",
-      "tags": ["BEC", "exfiltration"],
+      "tags": ["Mailbox exfiltration"],
       "references": ["https://..."],
       "risk": "high"
     },
@@ -259,6 +259,8 @@ Sent when a Microsoft sign-in page is requesting access for a known malicious OA
   }
 }
 ```
+
+`appInfo` comes from the malicious apps list Check downloads. `tags` holds the app's categories and tags from that list, and `risk` is the `severity` set for rogue apps detection in the detection rules, so it is the same for every app.
 
 ### domain_squatting_detected
 
