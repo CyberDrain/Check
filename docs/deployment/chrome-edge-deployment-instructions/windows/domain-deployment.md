@@ -1,6 +1,6 @@
 # Domain Deployment
 
-Deploy and configure Check on domain-joined or Intune-managed Windows devices for both Chrome and Edge, using Intune, Group Policy, or a CIPP standard.
+Deploy and configure Check on domain-joined or Intune-managed Windows devices for both Chrome and Edge, using Intune, Group Policy, or a CIPP baseline.
 
 {% tabs %}
 {% tab title="Intune" %}
@@ -267,9 +267,33 @@ Enable **Configure Check extension installation (Edge)** or **Configure Check ex
 Supported webhook event types are listed in [Webhooks](../../../webhooks.md).
 {% endtab %}
 
-{% tab title="CIPP Standard" %}
-A CIPP standard can deploy Check for you. It works the same way as the method on the **Intune** tab, but CIPP handles the installation and creates the detection script.
+{% tab title="CIPP Baseline" %}
+A CIPP baseline can deploy Check for you with the **Deploy Check by CyberDrain Browser Extension** standard. It works the same way as the method on the **Intune** tab, but CIPP builds the scripts, installs the app, and creates the detection script. When you change the extension's settings in the baseline, CIPP redeploys the app with the new settings on its next run. With **Enable CIPP reporting** on, Check reports to your CIPP instance under the tenant it was deployed to, so there is no server URL or tenant to enter.
 
-For more, see the [CIPP Standards documentation](https://standards.cipp.app/standards/deploycheckchromeextension).
+## Deploy with a baseline
+
+{% stepper %}
+{% step %}
+### Open a baseline
+
+In CIPP, open **Baselines** and create a baseline, or edit one that is already assigned to the tenants you want to protect.
+{% endstep %}
+
+{% step %}
+### Add the standard
+
+In a stage, select **Add Standards** and add **Deploy Check by CyberDrain Browser Extension**, listed under **Intune Standards**.
+{% endstep %}
+
+{% step %}
+### Configure and save
+
+Set the extension's settings on the standard, turn on **Automatically fix this when the setting drifts** so CIPP deploys the app, and save the baseline.
+{% endstep %}
+{% endstepper %}
+
+{% hint style="info" %}
+Baselines replace CIPP's classic Standards. If your CIPP still runs Standards, the same standard is available in a Standards template and deploys Check in the same way. See [Baselines](https://docs.cipp.app/user-documentation/tenant/baselines) and [Migrating from Standards](https://docs.cipp.app/user-documentation/tenant/baselines/migrating-from-standards) in the CIPP documentation.
+{% endhint %}
 {% endtab %}
 {% endtabs %}
